@@ -52,6 +52,70 @@ class StudioTests(unittest.TestCase):
                     for word in pg.get_text("words"):
                         self.assertTrue(pg.rect.contains(pymupdf.Rect(word[:4])), word)
 
+    def test_single_modules(self):
+        path = sync.ROOT / "dist" / "preview.pdf"
+        path.parent.mkdir()
+        for module in folio.MODULES:
+            with self.subTest(module=module):
+                path.write_bytes(
+                    folio.build(
+                        dict(
+                            start="2027-01-01",
+                            end="2027-01-01",
+                            modules=[module],
+                            copies=1,
+                        )
+                    )
+                )
+                verify.check(path)
+
+    def test_workflows(self):
+        import paper
+
+        pages = {}
+        bookmark = folio.Canvas.bookmarkPage
+
+        def record(canvas, key, *args, **kwargs):
+            pages[key] = canvas.getPageNumber() - 1
+            return bookmark(canvas, key, *args, **kwargs)
+
+        day = date(2027, 1, 3)
+        with patch.object(folio.Canvas, "bookmarkPage", record):
+            raw = folio.build(
+                dict(start="2027-01-02", end="2027-01-04", week="Sunday", copies=2)
+            )
+        with pymupdf.open(stream=raw, filetype="pdf") as doc:
+            refs = {doc.page_xref(i): i for i in range(len(doc))}
+
+            def targets(key):
+                return {
+                    refs[int(doc.xref_get_key(ref, "Dest")[1][1:].split()[0])]
+                    for ref, _, _ in doc[pages[str(key)]].annot_xrefs()
+                }
+
+            special = {"Mind map", "Year in pixels", "Wheel of life", *folio.REFERENCES}
+            finder = set()
+            for key in pages:
+                if key == "finder" or key.startswith("('finder',"):
+                    finder.update(targets(key))
+            for group, items in folio.GROUPS.items():
+                for title in items:
+                    self.assertIn(title, special | paper.SHEETS.keys())
+                    self.assertIn(pages[str((group, title, 1))], finder)
+                    links = targets((group, title, 2))
+                    self.assertIn(pages["finder"], links)
+                    for dest in folio.related(folio.GROUPS, group, title, 2)[:4]:
+                        self.assertIn(pages[str(dest)], links)
+            for src, dest in [
+                ((day, "Meals"), ("menu", day)),
+                (("menu", day), (day, "Meals")),
+                (("menu", day), ("shop", day)),
+                ((day, "Plan"), ("capture", day)),
+                (("Work", "Project plan", 2), ("Library", "Timeline", 2)),
+                (("Work", "Project plan", 2), ("Work", "Risk register", 2)),
+            ]:
+                self.assertIn(pages[str(dest)], targets(src))
+
     def test_organizer(self):
         self.assertEqual(
             self.client.post(
@@ -75,7 +139,11 @@ class StudioTests(unittest.TestCase):
         self.post("/action/settings", cfg)
         self.assertEqual(self.post("/preview", dict(cfg, page=8)).mimetype, "image/png")
         with pymupdf.open(stream=self.post("/planner", {}).data, filetype="pdf") as pdf:
-            self.assertIn("10.24", pdf[-1].get_text())
+            self.assertTrue(
+                any(
+                    "10.24" in pg.get_text() and "Agenda" in pg.get_text() for pg in pdf
+                )
+            )
 
     def test_calendar(self):
         raw = b"BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:test\r\nDTSTART;VALUE=DATE:20270101\r\nDTEND;VALUE=DATE:20270102\r\nRRULE:FREQ=DAILY;COUNT=3\r\nSUMMARY:Sample\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
@@ -123,7 +191,7 @@ class StudioTests(unittest.TestCase):
     def test_launcher(self):
         import launch
 
-        tag = "v2.2.0"
+        tag = "v2.3.0"
         folder = sync.ROOT / tag
         folder.mkdir()
         archive = folder / "InkFolio.zip"

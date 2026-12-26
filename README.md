@@ -2,7 +2,7 @@
 
 An independent, offline planner collection based on the publicly described [All-in-One workflows](https://rmkly.com/products/all-in-one-bundle). Original stationery and pen paths. No developer mode, background service or tablet modifications.
 
-## Version 2.1
+## Version 2.2
 
 ### Start from a phone or iPad
 
@@ -10,7 +10,7 @@ Download a single planner directly. These links always point to the latest stabl
 
 **[Monday start](https://github.com/shalakolee/InkFolio/releases/latest/download/InkFolio-2027-Monday.pdf)** Â· **[Sunday start](https://github.com/shalakolee/InkFolio/releases/latest/download/InkFolio-2027-Sunday.pdf)** Â· [All individual PDFs](https://github.com/shalakolee/InkFolio/releases/latest)
 
-**Left-edge tabs** · [Monday](https://github.com/shalakolee/InkFolio/releases/latest/download/InkFolio-2027-Monday-Left.pdf) · [Sunday](https://github.com/shalakolee/InkFolio/releases/latest/download/InkFolio-2027-Sunday-Left.pdf)
+**Left-edge tabs** | [Monday](https://github.com/shalakolee/InkFolio/releases/latest/download/InkFolio-2027-Monday-Left.pdf) | [Sunday](https://github.com/shalakolee/InkFolio/releases/latest/download/InkFolio-2027-Sunday-Left.pdf)
 
 Sign into the reMarkable app using the account paired with your tablet. On iPhone or iPad, open the downloaded PDF, tap Share and choose Import with reMarkable. On Android, open the reMarkable app, tap Import and select the PDF. Sync over Wi-Fi and open My files on the Paper Pro. See [reMarkable's import guide](https://support.remarkable.com/articles/Knowledge/Importing-and-exporting-files).
 
@@ -18,7 +18,14 @@ The PDF works offline after import. To get a revised edition on mobile, download
 
 [Download InkFolio.zip](https://github.com/shalakolee/InkFolio/releases/latest). Extract it, then import **InkFolio 2027 Monday.pdf** or **InkFolio 2027 Sunday.pdf** for the unified planner. Tap the cover, then use Dashboard, Dates and the colored edge tabs. The other year folders hold the original individual books. Nothing on the tablet requires an account with InkFolio.
 
-### New in 2.1
+### New in 2.2
+
+* Open **Finder** from a section or worksheet to browse 109 built-in activities alphabetically. The finder opens copy 1. Related buttons keep your copy number, so Project plan 2 opens Timeline 2 or Risk register 2.
+* Tap **Capture** from a daily plan or meeting to collect ideas for the current week. Open the weekly review, monthly list or Productivity inbox from there.
+* On **Meals**, open **Weekly menu** to plan seven days. Tap a date for its meal page or **Shop** for the weekly shopping list. Recipes, kitchen stock and grocery routes are one tap away with Home enabled.
+* Worksheets include a risk matrix, eight-week timeline, Cornell notes, pet weight chart and savings trackers. In Studio, shortcuts adapt to enabled modules. Personal and Business titles use a writable custom template.
+
+### Included since 2.1
 
 Each unified 2027 edition includes a date-linked miniature year calendar, month shortcuts along the bottom, five meetings per day (M1 to M5), and a separate +Note page per date. Use the monthly One line, Thanks and Kitchen tabs for the journal, gratitude lists and food planning. The ready-made calendars use US holidays. Studio can change the region or remove holidays.
 

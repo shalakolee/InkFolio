@@ -78,7 +78,10 @@ def check(path):
                     assert set(range(n, n + 11)).issubset(graph[page])
             assert "Today's win".upper() in doc[daily[0]].get_text()
             assert "M5" in doc[daily[-1]].get_text()
-            assert "CPR basics" in doc[doc.get_toc()[-2][2] - 1].get_text()
+            sections = {title: num - 1 for _, title, num in doc.get_toc()}
+            assert "CPR basics" in doc[sections["Emergency"]].get_text()
+            assert "Finder" in doc[sections["Work"]].get_text()
+            assert "Activity finder" in doc[-1].get_text()
         return len(doc), sum(map(len, graph))
 
 
@@ -89,7 +92,12 @@ if __name__ == "__main__":
     for folder in {f.parent for f in files if f.parent.name != "Library"}:
         assert len(list(folder.glob("*.pdf"))) == 7
     files += list(Path("dist").glob("InkFolio *.pdf"))
-    totals = [check(path) for path in files]
+    from concurrent.futures import ProcessPoolExecutor
+
+    with ProcessPoolExecutor(max_workers=3) as pool:
+        totals = list(
+            pool.map(check, sorted(files, key=lambda path: -path.stat().st_size))
+        )
     print(
         len(files),
         "PDFs,",

@@ -1,4 +1,5 @@
 import calendar
+import paper as p
 import holidays
 from datetime import date, timedelta
 from paper import (
@@ -19,7 +20,6 @@ from paper import (
     tabs,
     page,
     field,
-    form,
     start,
     save,
 )
@@ -46,21 +46,7 @@ books = {
 }
 
 
-def meeting(top=168):
-    form(
-        [
-            ("Subject | Date and time", 1),
-            ("Attendees|Location", 1),
-            ("Agenda", 2),
-            ("Discussion", 6),
-            ("Decisions", 2),
-            ("+Follow-up|Owner|Due", 3),
-        ],
-        top,
-    )
-
-
-def daily(kind):
+def daily(kind, first):
     if kind == "Plan":
         field("+Top three", 168, 130, 48, 262, 3)
         field("+To do", 310, 179, 48, 262, 5)
@@ -71,56 +57,14 @@ def daily(kind):
         for i in range(18):
             text(334, 214 + i * 33, f"{i+5:02}", 10, bold, rust)
             line(359, 209 + i * 33, 600, 209 + i * 33, rule, 0.35)
-    elif kind == "Notes":
-        form(
-            [
-                ("Mood|Weather|Water", 1),
-                ("Quote of the day", 1),
-                ("Meals and snacks", 2),
-                ("Extra notes", 12),
-            ]
-        )
-    elif kind.startswith("Meet"):
-        meeting()
-    elif kind == "Tasks":
-        form(
-            [
-                ("+01    One big task", 1),
-                ("+03    Medium tasks", 3),
-                ("+05    Small tasks", 5),
-                ("Brain dump|Waiting on", 2),
-                ("+Tomorrow", 2),
-            ]
-        )
-    elif kind == "Journal":
-        form(
-            [
-                ("Mood   /   Energy   /   Weather", 1),
-                ("What happened today?", 11),
-                ("What I want to remember", 3),
-                ("Tomorrow", 1),
-            ]
-        )
-    elif kind == "Gratitude":
-        form(
-            [
-                ("Morning    /    Three things I appreciate", 3),
-                ("My intention", 2),
-                ("An affirmation", 2),
-                ("Evening    /    Three good moments", 3),
-                ("What could make tomorrow better?", 3),
-            ]
-        )
     else:
-        form(
-            [
-                ("Breakfast", 2),
-                ("Lunch", 2),
-                ("Dinner", 2),
-                ("Snacks and water", 2),
-                ("Prep for tomorrow  /  leftovers", 3),
-                ("Food spending", 1),
-            ]
+        p.activity(
+            (
+                "Day notes"
+                if kind == "Notes"
+                else "Meeting" if kind.startswith("Meet") else kind
+            ),
+            first=first,
         )
 
 
@@ -182,11 +126,13 @@ def build(year, first, book):
         "Meeting Notes": ["Follow-ups"],
     }[book]
     tools = {
-        "Meals": ["Meal ideas", "Kitchen stock"],
-        "To-Do": ["Master list", "Priority matrix"],
-        "Ultimate": ["Master list", "Priority matrix"],
+        "Meals": ["Meal ideas", "Kitchen stock", "Grocery route"],
+        "To-Do": ["Master list", "Priority matrix", "Quick capture"],
+        "Ultimate": ["Master list", "Priority matrix", "Quick capture"],
         "Daily Journal": ["Guide"],
         "Gratitude": ["Guide"],
+        "Meeting Notes": ["Action index", "Recurring"],
+        "Daily Planner": ["Quick capture", "Focus sessions"],
     }.get(book, [])
     for m in months:
         title = calendar.month_name[m]
@@ -249,7 +195,13 @@ def build(year, first, book):
                 787 - top,
             )
         for s in extras:
-            header(s + str(m), title, detail=s)
+            header(
+                s + str(m),
+                title,
+                s + str(m - 1) if m > 1 else None,
+                s + str(m + 1) if m < 12 else None,
+                detail=s,
+            )
             tabs(nav, active=s + str(m))
             if s == "One line a day":
                 for i in range(calendar.monthrange(year, m)[1]):
@@ -264,25 +216,8 @@ def build(year, first, book):
                     )
                     link(day(date(year, m, i + 1)), 48, y - 2, 52, 20)
                     line(104, y + 16, R, y + 16)
-            elif s == "Review":
-                form(
-                    [
-                        ("Best moments", 5),
-                        ("Challenges", 4),
-                        ("Lessons", 4),
-                        ("Next month", 3),
-                    ]
-                )
-            elif s == "Food budget":
-                form(
-                    [
-                        ("Target|Spent|Balance", 1),
-                        ("Week|Groceries|Dining out|Other", 6),
-                        ("Adjustments", 6),
-                    ]
-                )
             else:
-                form([("+Task|Owner or context|Due", 13), ("Carry forward", 3)])
+                p.activity("Monthly review" if s == "Review" else s)
 
     for i, a in enumerate(weeks):
         b, e = max(a, begin), min(a + 6 * DAY, end)
@@ -293,9 +228,12 @@ def build(year, first, book):
             weeks[i + 1] if a != weeks[-1] else None,
             f"Week {i+1:02}",
         )
-        nav = [(calendar.month_name[m], month(m)) for m in sorted({b.month, e.month})]
+        nav = [(calendar.month_abbr[m], month(m)) for m in sorted({b.month, e.month})]
         if book == "Meals":
             nav.append(("Prep & shopping", "shop" + str(a)))
+        nav.extend(
+            [(extras[0], extras[0] + str(b.month))] + [(t, t) for t in tools[:2]]
+        )
         tabs(nav)
         for j in range(7):
             d, y = a + j * DAY, 169 + j * 88
@@ -311,17 +249,16 @@ def build(year, first, book):
                         line(142, y + 27 * k, R, y + 27 * k)
         if book == "Meals":
             header("shop" + str(a), "Shopping list", detail=f"Week {i+1:02}")
-            tabs([("Weekly menu", a), ("Food budget", "Food budget" + str(b.month))])
-            form(
-                [
-                    ("Budget|Actual|Remaining", 1),
-                    ("+Groceries|Quantity|Cost", 10),
-                    ("+Meal prep", 4),
-                ]
+            tabs(
+                [("Weekly menu", a), ("Food budget", "Food budget" + str(b.month))]
+                + [(t, t) for t in tools]
             )
+            p.activity("Shopping list")
 
     for tool in tools:
-        header(tool, tool)
+        header(
+            tool, tool, month_links=[(calendar.month_abbr[m], month(m)) for m in months]
+        )
         tabs([(s, s) for s in tools] + [("Year", "home")], active=tool)
         if tool == "Guide":
             lines = [
@@ -340,20 +277,7 @@ def build(year, first, book):
                 text(84, 193 + i * 47, t, 13, regular, limit=512)
             field("My intentions", 435, 350)
         else:
-            form(
-                {
-                    "Meal ideas": [("Breakfast|Lunch", 8), ("Dinner|Snacks", 8)],
-                    "Kitchen stock": [
-                        ("Item|Location|Quantity|Use by", 13),
-                        ("+Restock", 3),
-                    ],
-                    "Master list": [("+Task|Priority|Due|Next step", 17)],
-                    "Priority matrix": [
-                        ("Do now|Schedule", 8),
-                        ("Delegate|Eliminate", 8),
-                    ],
-                }[tool]
-            )
+            p.activity(tool)
     d = begin
     while d <= end:
         for kind in kinds:
@@ -376,10 +300,41 @@ def build(year, first, book):
                 items += [(t, t) for t in tools]
             if book == "Daily Journal":
                 items.append(("One line", "One line a day" + str(d.month)))
+            if book in ("Daily Planner", "Meeting Notes"):
+                items.extend(
+                    [(extras[0], extras[0] + str(d.month))] + [(t, t) for t in tools]
+                )
+            elif book == "Meals":
+                items.extend(
+                    [
+                        ("Shop", "shop" + str(week(d))),
+                        ("Budget", "Food budget" + str(d.month)),
+                    ]
+                )
+            elif book in ("Daily Journal", "Gratitude"):
+                items.append(("Review", "Review" + str(d.month)))
+            elif kind == "Plan" and book == "Ultimate":
+                items.append(("Capture", "Quick capture"))
             items = [
                 (s.replace("Meet ", "M") if len(items) > 8 else s, k) for s, k in items
             ]
-            tabs(items, active=day(d, kind))
-            daily(kind)
+            tabs(
+                [
+                    (
+                        dict(
+                            {
+                                "Action index": "Actions",
+                                "Follow-ups": "Follow up",
+                                "Recurring": "Series",
+                                "Quick capture": "Capture",
+                            }
+                        ).get(t, t),
+                        k,
+                    )
+                    for t, k in items
+                ],
+                active=day(d, kind),
+            )
+            daily(kind, first)
         d += DAY
     save()

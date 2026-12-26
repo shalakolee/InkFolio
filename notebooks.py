@@ -1,125 +1,39 @@
 import calendar
 import math
 import paper as p
-from paper import page, tabs, field, form, text, link, line, box, teal, rust, wash, bold
-from dated import meeting
+from paper import page, tabs, field, text, link, line, box, teal, rust, wash, bold
 
-# A number gives the available handwriting rows in a section.
-layouts = {
-    "Brief": [
-        ("Project and sponsor", 1),
-        ("Outcome and measures", 3),
-        ("In scope|Out of scope", 3),
-        ("Status   /   To do      Active      Done", 1),
-        ("People and responsibilities", 4),
-        ("Constraints and budget", 3),
-    ],
-    "Timeline": [
-        ("Start|Finish|Budget", 1),
-        ("Milestone|Owner|Deadline", 10),
-        ("Dependencies and risks", 4),
-    ],
-    "Actions": [("+Action|Owner|Due", 13), ("Blocked by", 3)],
-    "Delivery": [
-        ("+Deliverable|Approved by|Date", 8),
-        ("Results", 4),
-        ("Lessons and next steps", 4),
-    ],
-    "Plan": [
-        ("Income|Fixed costs|Savings|Available", 2),
-        ("Category|Planned|Actual|Difference", 11),
-        ("Bills due", 3),
-    ],
-    "Expenses": [("Date|Purchase|Category|Amount", 17)],
-    "Savings": [("Goal|Target|Saved|Remaining", 6), ("Next deposit", 2)],
-    "Review": [
-        ("Income|Outflow|Difference", 2),
-        ("What changed?", 4),
-        ("Changes for next month", 4),
-        ("Notes", 6),
-    ],
-    "Recipe": [
-        ("Name", 1),
-        ("Serves|Prep|Cook|Temperature", 1),
-        ("+Ingredients|Amount", 6),
-        ("Method", 6),
-        ("Source and rating", 1),
-    ],
-    "Kitchen notes": [
-        ("Variations and substitutions", 5),
-        ("Storage and reheating", 3),
-        ("Pairings", 3),
-        ("Next time and notes", 5),
-    ],
-    "Profile": [
-        ("Name|Species and breed|Born|Color", 1),
-        ("Microchip and registration", 2),
-        ("Vet and clinic|Phone and emergency", 1),
-        ("Clinic address", 1),
-        ("Allergies and conditions", 3),
-        ("Insurance", 2),
-        ("Care instructions", 2),
-        ("Food brand|Treats", 1),
-    ],
-    "Health": [("Date|Vet and reason|Treatment|Return", 8), ("Vaccine|Given|Due", 6)],
-    "Care": [
-        ("Food|Amount|Time", 3),
-        ("Medication|Dose|Schedule", 4),
-        ("Date|Grooming|Exercise", 7),
-    ],
-    "Weight": [("Date|Weight|Diet|Notes", 17)],
-    "Costs": [("Date|Service|Cost|Paid", 14), ("Total and budget", 2)],
-    "Check-in": [
-        ("Body and energy", 3),
-        ("Mind and mood", 3),
-        ("Support and connection", 3),
-        ("Rest and recovery", 3),
-        ("What do I need next?", 3),
-    ],
-    "Routine": [("+Morning", 5), ("+Evening", 5), ("+Weekly reset", 5)],
-    "Reflection": [
-        ("What helped?", 4),
-        ("What drained me?", 4),
-        ("Boundaries", 4),
-        ("Next month", 4),
-    ],
-    "Notes": [("Notes", 17)],
-    "Pet sitter": [
-        ("Carer and dates|Backup contact", 2),
-        ("Routine and habits", 4),
-        ("Food brand|Portion|Treats", 2),
-        ("Where to find supplies", 3),
-        ("Emergency plan and contacts", 3),
-    ],
-    "Resources": [
-        ("Document or tool|Location|Owner", 10),
-        ("Access notes and dependencies", 5),
-    ],
-    "Bills": [
-        ("+Paid / bill|Due date|Amount", 10),
-        ("Income|Bills + savings|Left to spend", 2),
-        ("Adjustments", 3),
-    ],
-    "Debt payoff": [
-        ("Debt|Starting balance|Target", 2),
-        ("Date|Payment|Interest|Remaining", 13),
-    ],
-    "Recurring": [
-        ("Meeting series|Frequency|Next date|Group / no.", 12),
-        ("Standing agenda", 3),
-    ],
-    "Action index": [("+Action|Meeting|Owner|Due", 17)],
-    "Want to try": [("+Dish|Source|Category|Try on", 17)],
-    "Toolkit": [
-        ("What helps me recharge?", 3),
-        ("Early warning signs", 3),
-        ("People I can call", 3),
-        ("Small steps for a hard day", 4),
-        ("My reset routine", 2),
-    ],
-}
-
-
+layouts = dict.fromkeys(
+    [
+        "Brief",
+        "Timeline",
+        "Actions",
+        "Delivery",
+        "Plan",
+        "Expenses",
+        "Savings",
+        "Review",
+        "Recipe",
+        "Kitchen notes",
+        "Profile",
+        "Health",
+        "Care",
+        "Weight",
+        "Costs",
+        "Check-in",
+        "Routine",
+        "Reflection",
+        "Notes",
+        "Pet sitter",
+        "Resources",
+        "Bills",
+        "Debt payoff",
+        "Recurring",
+        "Action index",
+        "Want to try",
+        "Toolkit",
+    ]
+)
 REFERENCES = {
     "Recipe guide": [
         (
@@ -289,21 +203,15 @@ def draw(label):
         )
         text(459, 181, "Rating", 11)
         stars(p.c, 509, p.H - 177)
-        form(layouts[label], top=198)
+        p.activity(label, 198)
     elif label == "Meeting":
-        meeting()
+        p.activity("Meeting")
     elif label == "Wheel":
         wheel()
     elif label == "Habits":
         habits()
-    elif label == "Savings":
-        form(layouts[label], bottom=515)
-        for i in range(6):
-            text(48, 552 + i * 40, f"GOAL {i+1}", 10, bold, teal)
-            for j in range(20):
-                box(108 + j * 24, 536 + i * 40, 24, 21, edge=teal)
     else:
-        form(layouts[label])
+        p.activity(label)
 
 
 def indexed(book, labels, views, per=1):
@@ -311,7 +219,7 @@ def indexed(book, labels, views, per=1):
     tools = {
         "Recipes": ["Want to try", "Conversions", "Recipe guide"],
         "Selfcare": ["Year in pixels", "Weeks", "Toolkit"],
-        "Undated Meetings": ["Recurring", "Action index"],
+        "Undated Meetings": ["Recurring", "Action index", "Quick capture"],
     }.get(book, [])
     links = [(s, s) for s in tools]
     page("home", book, book, detail="Directory")
@@ -326,7 +234,7 @@ def indexed(book, labels, views, per=1):
         line(48, y + step - 4, 600, y + step - 4)
         link((i, 0) if per == 1 else i, 48, y, 552, step - 4)
     for tool in tools:
-        page(tool, book, tool)
+        page(tool, book, tool, home="Directory")
         tabs(links, active=tool)
         if tool == "Weeks":
             for i in range(53):
@@ -342,21 +250,23 @@ def indexed(book, labels, views, per=1):
                     ("Week", i + 1) if i < 52 else None,
                 )
                 tabs(links)
-                form(
-                    [
-                        ("Week of|Intention", 1),
-                        ("Day|Mood|Energy|Rest", 7),
-                        ("What helped?", 3),
-                        ("Next week", 3),
-                    ]
-                )
+                p.activity("Weekly wellness")
         else:
             draw(tool)
     for i, label in enumerate(labels):
         if per > 1:
-            page(i, book, label, detail="Tap a number")
+            page(
+                i,
+                book,
+                label,
+                i - 1 if i else None,
+                i + 1 if i + 1 < len(labels) else None,
+                detail="Tap a number",
+            )
+            if links:
+                tabs(links, 115)
             for n in range(per):
-                x, y = 48 + 284 * (n // 16), 125 + 41 * (n % 16)
+                x, y = 48 + 284 * (n // 16), 159 + 39 * (n % 16)
                 box(x, y, 39, 34, wash)
                 text(x + 19, y + 22, f"{n+1:02}", 12, bold, teal, "mid")
                 line(x + 46, y + 34, x + 267, y + 34)
@@ -371,64 +281,110 @@ def indexed(book, labels, views, per=1):
                     (k - 1, j) if k else None,
                     (k + 1, j) if k + 1 < per * len(labels) else None,
                     detail=v,
+                    month_links=(
+                        [(calendar.month_abbr[n + 1], (n, j)) for n in range(12)]
+                        if book in ("Budget", "Selfcare")
+                        else None
+                    ),
+                    active=(k, j),
                 )
                 tabs(
-                    ([("Directory", i)] if per > 1 else [])
+                    (
+                        [("Categories" if book == "Recipes" else "Groups", "home")]
+                        if per > 1
+                        else []
+                    )
                     + [(s, (k, b)) for b, s in enumerate(views)]
                     + links,
                     active=(k, j),
                 )
-                draw(v)
+                if per > 1:
+                    p.tabs([("Entry list", i)], 15, x=375, w=120)
+
+                draw(book + " notes" if v == "Notes" else v)
     p.save()
 
 
-organize = {
-    "Inbox": [("+Sorted / capture|Moved to|Next step|When", 17)],
-    "Clarify": [
-        ("Desired outcome", 3),
-        ("+Do now", 4),
-        ("+Schedule", 4),
-        ("+Delegate or file", 4),
-    ],
-    "Next actions": [("+Action|Context|Priority|Due", 17)],
-    "Projects": [("Outcome|Next action|Deadline", 17)],
-    "Waiting for": [("Request|Person|Sent|Follow up", 17)],
-    "Someday": [("Idea|Revisit on", 17)],
-    "Reference": [("Topic|Where to find it", 17)],
-    "Weekly review": [
-        ("+Clear inboxes and calendar", 3),
-        ("+Review projects and waiting list", 4),
-        ("Wins and lessons", 4),
-        ("Next priorities", 3),
-    ],
-}
-binder = {
-    "Emergency contacts": "Name|Relationship|Phone|Backup",
-    "Household members": "Name|Birth date|Contact|Needs",
-    "Meeting places": "Location|Route|Contact",
-    "Medical information": "Person|Condition|Allergy|Care team",
-    "Medications": "Person|Medicine|Directions|Pharmacy",
-    "Children and dependents": "Name|School|Pickup contacts",
-    "Pet care": "Pet|Vet|Carer|Needs",
-    "Home and utilities": "Service|Shutoff location|Phone",
-    "Insurance": "Provider|Coverage|Policy reference|Phone",
-    "Financial contacts": "Institution|Contact|Document location",
-    "Legal documents": "Document|Location|Contact",
-    "Vehicles": "Vehicle|Plate|Roadside service",
-    "Emergency supplies": "+Item|Location|Replace by",
-    "Evacuation plan": "+Step|Responsible person|Backup",
-    "Health card": [
-        ("Name|Born|Blood type|Organ donor", 1),
-        ("Doctor|Insurance|Emergency contact", 2),
-        ("Conditions and surgeries", 3),
-        ("Allergies and medications", 3),
-        ("If I cannot speak / wishes and contact", 3),
-        ("Documents and care proxy", 2),
-    ],
-    "First aid kit": "+Supply|Quantity|Expires|Restock",
-    "CPR basics": "CPR basics",
-    "Final wishes": "Instructions and document locations",
-}
+organize = dict.fromkeys(
+    [
+        "Inbox",
+        "Clarify",
+        "Next actions",
+        "Projects",
+        "Waiting for",
+        "Someday",
+        "Reference",
+        "Weekly review",
+    ]
+)
+binder = dict.fromkeys(
+    [
+        "Emergency contacts",
+        "Household members",
+        "Meeting places",
+        "Medical information",
+        "Medications",
+        "Children and dependents",
+        "Pet care",
+        "Home and utilities",
+        "Insurance",
+        "Financial contacts",
+        "Legal documents",
+        "Vehicles",
+        "Emergency supplies",
+        "Evacuation plan",
+        "Health card",
+        "First aid kit",
+        "CPR basics",
+        "Final wishes",
+    ]
+)
+
+
+def emergency_links(name):
+    clusters = [
+        [
+            "Household members",
+            "Emergency contacts",
+            "Children and dependents",
+            "Pet care",
+            "Health card",
+        ],
+        [
+            "Health card",
+            "Medical information",
+            "Medications",
+            "First aid kit",
+            "CPR basics",
+        ],
+        [
+            "Home and utilities",
+            "Vehicles",
+            "Meeting places",
+            "Emergency supplies",
+            "Evacuation plan",
+        ],
+        [
+            "Insurance",
+            "Financial contacts",
+            "Legal documents",
+            "Final wishes",
+            "Health card",
+        ],
+    ]
+    result = [name]
+    for group in clusters:
+        if name in group:
+            result.extend(t for t in group if t not in result)
+    if name == "Health card":
+        return [
+            "Health card",
+            "Medical information",
+            "Medications",
+            "CPR basics",
+            "Final wishes",
+        ]
+    return result
 
 
 def sections(book, data, count):
@@ -457,36 +413,33 @@ def sections(book, data, count):
                 (s, n - 1) if n > 1 else None,
                 (s, n + 1) if n < count else None,
                 detail=f"{n} of {count}",
+                month_links=(
+                    [(f"{q+1}-{q+8}", (s, q + 1)) for q in range(0, count, 8)]
+                    if book == "Productivity"
+                    else None
+                ),
+                active=(s, (n - 1) // 8 * 8 + 1),
             )
             a = (n - 1) // 8 * 8 + 1
             tabs(
                 [(str(j), (s, j)) for j in range(a, min(a + 8, count + 1))],
                 active=(s, n),
             )
-            nav = (
-                list(data)
-                if book == "Productivity"
-                else [
-                    "Health card",
-                    "First aid kit",
-                    "CPR basics",
-                    "Medical information",
-                ]
-            )
+            nav = list(data) if book == "Productivity" else emergency_links(s)
             tabs(
                 [
                     (
                         t.replace("Weekly review", "Review").replace(
                             "Next actions", "Next"
                         ),
-                        (t, 1),
+                        (t, 1 if t == "CPR basics" else n),
                     )
                     for t in nav
                 ],
                 156,
-                active=(s, 1),
+                active=(s, n),
             )
-            form([(spec, 17)] if isinstance(spec, str) else spec, top=204)
+            p.activity(s, 204)
     p.save()
 
 
@@ -503,7 +456,16 @@ def build():
     indexed(
         "Projects",
         [f"Project {i:02}" for i in range(1, 17)],
-        ["Brief", "Timeline", "Actions", "Meeting", "Resources", "Delivery", "Notes"],
+        [
+            "Brief",
+            "Timeline",
+            "Actions",
+            "Meeting",
+            "Resources",
+            "Delivery",
+            "Risk register",
+            "Notes",
+        ],
     )
     indexed(
         "Pets",

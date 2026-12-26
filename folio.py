@@ -6,6 +6,7 @@ from calendar import Calendar
 from math import cos, sin, pi
 import re
 import holidays
+from paper import worksheet
 from reportlab import rl_config
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.pdfbase.pdfmetrics import stringWidth
@@ -14,70 +15,150 @@ from notebooks import layouts, binder, organize, REFERENCES, pixels, stars
 rl_config.useA85 = 0
 DAY = timedelta(days=1)
 GROUPS = {
-    "Work": {
-        "Annual goals": "Year and vision;Outcome|Measure|Deadline;Quarter|Milestone;Year in review",
-        "Quarterly goals": "Quarter and focus;Goal|Measure|Owner;Month|Action;Results and adjustments",
-        "Kanban": "Backlog|In progress|Done",
-        "Recurring tasks": "Task|Frequency|Next due|Owner",
-        "Priority matrix": "Do now|Schedule;Delegate|Eliminate",
-        "Focus sessions": "Time block|Objective|Minutes|Result;Distractions and next steps",
-        "Clients": "Client|Contact|Last meeting;Context and needs;Next step|Owner|Due",
-        "Decisions": "Date and question;Options|Tradeoffs;Choice and reasoning;Review date and outcome",
-        "Mind map": "",
-        "Cornell notes": "Subject and date;Cues|Meeting notes;Summary and actions",
-        "Project plan": layouts["Brief"],
-        "Resources": layouts["Resources"],
-        "Project meetings": "Date|Location|People;Agenda;Decisions;Actions|Owner|Due",
-        "Recurring": layouts["Recurring"],
-        "Action index": layouts["Action index"],
-        "Master list": "+Task|Priority|Due|Next step",
-        "Meeting notebook": "Date|Attendees|Location;Agenda;Discussion;Decisions;Follow-up|Owner|Due",
-        "Weekly review": "Week and wins;What got in the way?;Carry forward;Next priorities",
-        "Monthly review": "Month and milestones;Patterns to keep;Changes;Next month",
-    },
-    "Home": {
-        "Family calendar": "Mon|Tue|Wed|Thu|Fri|Sat|Sun",
-        "Chores": "Chore|Assigned to|Frequency|Done",
-        "Children": "Child|Date;Appointment|Contact|Follow-up;Milestones and memories",
-        "Home care": "Area|Maintenance|Due|Cost;Service contacts and notes",
-        "Vehicle care": "Vehicle|Mileage;Date|Service|Cost|Next due",
-        "Trips": "Destination|Dates|Budget;Itinerary|Booking;Packing list|Packed;Contacts",
-        "Gifts": "Holiday|Recipient|Idea|Budget;Ordered|Wrapped|Delivered",
-        "Pets": "Name|Breed|Chip;Vet and health;Date|Weight|Care|Cost",
-        "Recipes": layouts["Recipe"],
-        "Want to try": layouts["Want to try"],
-        "Conversions": "",
-        "Recipe guide": "",
-        "Meal ideas": "Breakfast|Lunch;Dinner|Snacks",
-        "Kitchen stock": "Item|Quantity|Location|Use by",
-        "Pet profile": layouts["Profile"],
-        "Pet sitter": layouts["Pet sitter"],
-        "Meal prep": "Menu and week;Groceries|Quantity|Cost;Prep list;Budget|Actual",
-    },
-    "Health": {
-        "Medication": "Date|Medication|Dose|Time;Symptoms|Severity|Notes",
-        "Sleep and mood": "Date|Hours|Mood|Energy;Patterns and triggers",
-        "Training": "Date and goal;Exercise|Sets|Reps|Load;Recovery and progress",
-        "Measurements": "Date|Weight|Waist|Hips;Progress chart",
-        "Self care": "Morning routine;Evening routine;Needs and boundaries;What helped?",
-        "Habits": "Habit|Mon|Tue|Wed|Thu|Fri|Sat|Sun",
-        "Wheel of life": "",
-        "Year in pixels": "",
-        "Toolkit": layouts["Toolkit"],
-        "Reading": "Title|Author|Progress;Key ideas;Favorite passages;Reflection",
-    },
-    "Money": {
-        "Budget": "Income|Expenses|Balance;Category|Planned|Actual;Notes",
-        "Recurring bills": "Service|Cost|Cycle|Renewal;Cancel or keep",
-        "Bills": layouts["Bills"],
-        "Debt payoff": "Debt|Rate|Balance|Payment;Date|Paid|Remaining",
-        "Savings": "Goal|Target|Due;Date|Deposit|Balance;Next steps",
-        "Transactions": "Date|Category|Amount|Notes",
-    },
-    "Productivity": organize,
+    "Work": dict.fromkeys(
+        [
+            "Annual goals",
+            "Quarterly goals",
+            "Kanban",
+            "Recurring tasks",
+            "Priority matrix",
+            "Focus sessions",
+            "Clients",
+            "Decisions",
+            "Mind map",
+            "Cornell notes",
+            "Project plan",
+            "Resources",
+            "Project meetings",
+            "Recurring",
+            "Action index",
+            "Master list",
+            "Meeting notebook",
+            "Weekly review",
+            "Monthly review",
+            "Quick capture",
+            "Risk register",
+        ]
+    ),
+    "Home": dict.fromkeys(
+        [
+            "Family calendar",
+            "Chores",
+            "Children",
+            "Home care",
+            "Vehicle care",
+            "Trips",
+            "Gifts",
+            "Pets",
+            "Recipes",
+            "Want to try",
+            "Conversions",
+            "Recipe guide",
+            "Meal ideas",
+            "Kitchen stock",
+            "Pet profile",
+            "Pet sitter",
+            "Meal prep",
+            "Packing",
+            "Grocery route",
+        ]
+    ),
+    "Health": dict.fromkeys(
+        [
+            "Medication",
+            "Sleep and mood",
+            "Training",
+            "Measurements",
+            "Self care",
+            "Habits",
+            "Wheel of life",
+            "Year in pixels",
+            "Toolkit",
+            "Reading",
+        ]
+    ),
+    "Money": dict.fromkeys(
+        ["Budget", "Recurring bills", "Bills", "Debt payoff", "Savings", "Transactions"]
+    ),
     "Emergency": binder,
+    "Productivity": organize,
     "Library": layouts,
 }
+ROUTES = {
+    "Work": [
+        "Annual goals|Quarterly goals|Monthly review|Weekly review",
+        "Project plan|Project meetings|Resources|Risk register|Library/Timeline|Library/Delivery",
+        "Clients|Project meetings|Decisions|Action index|Project plan",
+        "Kanban|Master list|Priority matrix|Focus sessions|Recurring tasks",
+        "Meeting notebook|Recurring|Action index|Cornell notes|Clients",
+        "Mind map|Quick capture|Decisions|Project plan",
+        "Weekly review|Kanban|Productivity/Inbox|Quick capture",
+        "Master list|Productivity/Next actions|Action index|Project plan",
+        "Risk register|Decisions|Quarterly goals",
+    ],
+    "Home": [
+        "Family calendar|Children|Chores|Emergency/Children and dependents",
+        "Home care|Vehicle care|Chores|Money/Bills|Emergency/Home and utilities",
+        "Trips|Packing|Gifts|Money/Budget|Emergency/Vehicles",
+        "Recipes|Kitchen stock|Want to try|Conversions|Recipe guide|Library/Kitchen notes",
+        "Meal prep|Grocery route|Meal ideas|Kitchen stock|Recipes",
+        "Pets|Pet profile|Pet sitter|Library/Health|Library/Weight|Library/Costs",
+        "Family calendar|Meal prep|Trips|Pets",
+    ],
+    "Health": [
+        "Self care|Wheel of life|Year in pixels|Toolkit|Sleep and mood",
+        "Medication|Sleep and mood|Measurements|Emergency/Health card",
+        "Training|Measurements|Habits|Sleep and mood",
+        "Reading|Habits|Self care|Productivity/Reference",
+    ],
+    "Money": [
+        "Budget|Bills|Debt payoff|Savings|Transactions",
+        "Recurring bills|Bills|Budget|Transactions|Library/Expenses",
+        "Savings|Debt payoff|Library/Review|Work/Annual goals",
+    ],
+    "Productivity": [
+        "Inbox|Clarify|Next actions|Projects|Waiting for",
+        "Someday|Reference|Weekly review|Inbox",
+        "Projects|Next actions|Weekly review|Work/Project plan",
+        "Clarify|Waiting for|Reference|Someday",
+    ],
+    "Emergency": [
+        "Health card|Medications|Medical information|First aid kit|CPR basics",
+        "Household members|Emergency contacts|Children and dependents|Pet care|Health card",
+        "Meeting places|Evacuation plan|Emergency supplies|Home and utilities|Vehicles",
+        "Legal documents|Final wishes|Insurance|Financial contacts|Health card",
+        "First aid kit|Emergency supplies|Emergency contacts|Evacuation plan",
+        "Pet care|Home/Pet sitter|Children and dependents",
+    ],
+    "Library": [
+        "Brief|Timeline|Actions|Delivery|Resources|Work/Risk register",
+        "Plan|Expenses|Review|Savings|Bills|Debt payoff",
+        "Recipe|Kitchen notes|Want to try|Home/Conversions|Home/Meal ideas",
+        "Profile|Health|Care|Weight|Costs|Pet sitter",
+        "Check-in|Routine|Reflection|Toolkit|Health/Wheel of life",
+        "Notes|Recurring|Action index|Work/Meeting notebook",
+    ],
+}
+
+
+def related(groups, g, s, i):
+    if g not in ROUTES:
+        return [(g, t, i) for t in groups[g] if t != s][:4]
+    dests = []
+    for line in ROUTES[g]:
+        items = line.split("|")
+        if s not in items:
+            continue
+        for item in items:
+            other, title = item.split("/", 1) if "/" in item else (g, item)
+            dest = (other, title, i)
+            if other in groups and dest != (g, s, i) and dest not in dests:
+                assert title in groups[other], dest
+                dests.append(dest)
+    assert dests, (g, s)
+    return dests[:5]
+
+
 DAILY = ["Plan", "Tasks", "Journal", "Gratitude", "Meals"]
 MODULES = DAILY + ["Meetings"] + list(GROUPS)
 DEFAULTS = dict(
@@ -298,6 +379,9 @@ def build(values, agenda=None):
         label(x, h - 18, sub, 11, highlight, width - 62)
         label(x + width - 40, h - 18, str(len(index)), 11)
 
+    def sheet(name, top=163, bottom=None):
+        worksheet(c, name, x, top, width, bottom or h - 52, accent, spacing, first)
+
     def table(spec, top=163, a=x, u=width, bottom=h - 43):
         if isinstance(spec, str):
             spec = [(s, 1) for s in spec.split(";")]
@@ -375,7 +459,9 @@ def build(values, agenda=None):
         [
             ("Calendar", "calendar"),
             ("Week", weeks[0]),
-            ("Daily pages", (begin, kinds[0])),
+            ("Day", (begin, kinds[0])),
+            ("Capture", ("capture", weeks[0])),
+            *([("Finder", "finder")] if groups else []),
         ],
         115,
     )
@@ -537,7 +623,12 @@ def build(values, agenda=None):
         ]:
             if s not in kinds:
                 continue
-            page((s, m, "index"), title + "   /   " + m.strftime("%b %Y"), "Dates")
+            page(
+                (s, m, "index"),
+                title + "   /   " + m.strftime("%b %Y"),
+                "Dates",
+                *nearby([(s, mm, "index") for mm in months], i),
+            )
             tabs(links(m), 113, (s, m, "index"))
             if s == "Journal":
                 label(
@@ -560,27 +651,72 @@ def build(values, agenda=None):
                     "List people and things you appreciate. Choose a date, then Thanks for daily prompts.",
                     12,
                 )
-                table("People|Things", top=190)
-            else:
-                table(
-                    "Week|Planned|Actual;Occasions and guests;Grocery list|Quantity",
-                    top=210,
+                table("People|Things", top=190, bottom=h - 90)
+                tabs(
+                    [
+                        ("Start gratitude", (max(m, begin), s)),
+                        ("Reflection", ("review", m)),
+                    ]
+                    + (
+                        [("Mood grid", ("Health", "Year in pixels", 1))]
+                        if "Health" in groups
+                        else []
+                    ),
+                    h - 78,
                 )
-                if "Home" in groups:
-                    tabs(
-                        [
-                            (t, ("Home", t, 1))
-                            for t in ["Meal ideas", "Kitchen stock", "Meal prep"]
-                        ],
-                        160,
-                    )
+            else:
+                tabs(
+                    [
+                        ("Week menu", ("menu", week(max(m, begin)))),
+                        ("Grocery list", ("shop", week(max(m, begin)))),
+                    ]
+                    + [
+                        (t, ("Home", t, 1))
+                        for t in ("Meal ideas", "Kitchen stock", "Meal prep")
+                        if "Home" in groups
+                    ],
+                    158,
+                )
+                sheet("Food budget", 202)
         for s, title, spec in [
             ("roll", "Rolling tasks", "+Action|Owner|Due;Carry forward"),
             ("review", "Reflection", "Highlights;Lessons;Next month"),
         ]:
-            page((s, m), title, "Dates", sub=m.strftime("%B %Y"))
+            page(
+                (s, m),
+                title,
+                "Dates",
+                *nearby([(s, mm) for mm in months], i),
+                sub=m.strftime("%B %Y"),
+            )
             tabs(links(m), 113, (s, m))
-            table(spec)
+            sheet("Rolling tasks" if s == "roll" else "Monthly review", bottom=h - 86)
+            targets = [("Start week", week(max(m, begin)))]
+            if s == "roll":
+                targets.extend(
+                    [
+                        (label, ("Work", label, 1))
+                        for label in ("Kanban", "Master list", "Priority matrix")
+                        if "Work" in groups
+                    ]
+                )
+            elif "Work" in groups:
+                targets.extend(
+                    [
+                        (
+                            "Quarter",
+                            (
+                                "Work",
+                                "Quarterly goals",
+                                min(copies, (m.month - 1) // 3 + 1),
+                            ),
+                        ),
+                        ("Annual goals", ("Work", "Annual goals", 1)),
+                    ]
+                )
+            if i + 1 < len(months):
+                targets.append(("Next month", (s, months[i + 1])))
+            tabs(targets, h - 77)
     for i, a in enumerate(weeks):
         page(
             a,
@@ -588,13 +724,20 @@ def build(values, agenda=None):
             "Dates",
             *nearby(weeks, i),
         )
-        tabs(
+        wk = [("Planner", a), ("Capture", ("capture", a)), ("Review", ("reflect", a))]
+        if "Meals" in kinds:
+            wk += [("Menu", ("menu", a)), ("Shop", ("shop", a))]
+        if "Health" in groups:
+            wk.append(("Wellness", ("wellness", a)))
+        wk.extend(
             [
-                ("Month", ("month", max(a, begin).replace(day=1))),
-                ("Week review", ("reflect", a)),
-            ],
-            113,
+                (m.strftime("%b"), ("month", m))
+                for m in dict.fromkeys(
+                    [max(a, begin).replace(day=1), min(a + 6 * DAY, end).replace(day=1)]
+                )
+            ]
         )
+        tabs(wk, 113, a)
         for j in range(7):
             d = a + j * DAY
             if begin <= d <= end:
@@ -613,9 +756,15 @@ def build(values, agenda=None):
                     width - 121,
                 )
                 line(x + 111, b + dy - 5, x + width, b + dy - 5)
-        page(("reflect", a), "Weekly reflection", "Dates")
-        tabs([("Back to week", a)], 113)
-        table(GROUPS["Work"]["Weekly review"])
+        page(
+            ("reflect", a),
+            "Weekly reflection",
+            "Dates",
+            *nearby([("reflect", q) for q in weeks], i),
+            sub=max(a, begin).strftime("%b %d, %Y"),
+        )
+        tabs(wk, 113, ("reflect", a))
+        sheet("Weekly review")
     for i, d in enumerate(days):
         for s in kinds:
             page(
@@ -634,6 +783,65 @@ def build(values, agenda=None):
                 (d, s),
             )
             entries = agenda.get(str(d), [])
+            m = d.replace(day=1)
+            contextual = [("Capture", ("capture", week(d)))]
+
+            def tool(g, title):
+                if g in groups:
+                    contextual.append((title, (g, title, 1)))
+
+            if s == "Plan":
+                contextual.append(("Monthly list", ("roll", m)))
+                tool("Work", "Focus sessions")
+                tool("Work", "Kanban")
+            elif s == "Tasks":
+                contextual = [("Rolling list", ("roll", m))]
+                for title in ("Master list", "Priority matrix"):
+                    contextual.append(
+                        (
+                            title,
+                            (
+                                ("Work", title, 1)
+                                if "Work" in groups
+                                else ("task-tool", title)
+                            ),
+                        )
+                    )
+                tool("Productivity", "Next actions")
+            elif s in ("Journal", "Gratitude", "Meals"):
+                contextual = [
+                    (
+                        {
+                            "Journal": "One line a day",
+                            "Gratitude": "Gratitude list",
+                            "Meals": "Budget",
+                        }[s],
+                        (s, m, "index"),
+                    )
+                ]
+                if s == "Meals":
+                    contextual.extend(
+                        [
+                            ("Weekly menu", ("menu", week(d))),
+                            ("Shop", ("shop", week(d))),
+                        ]
+                    )
+                    tool("Home", "Recipes")
+                    tool("Home", "Kitchen stock")
+                else:
+                    contextual.append(("Review", ("review", m)))
+                    tool("Health", "Year in pixels")
+                    tool("Health", "Self care")
+            elif s.startswith("Meet"):
+                tool("Work", "Clients")
+                tool("Work", "Action index")
+                tool("Work", "Project meetings")
+                tool("Work", "Decisions")
+            else:
+                tool("Work", "Mind map")
+                tool("Work", "Cornell notes")
+                tool("Productivity", "Inbox")
+            tabs(contextual, 155)
             if s == "Plan":
                 half = (width - 16) / 2
                 table(
@@ -644,14 +852,16 @@ def build(values, agenda=None):
                         ("Today's win", 1),
                         ("Tomorrow", 1),
                     ],
+                    top=200,
                     u=half,
+                    bottom=h - 46,
                 )
                 a = x + half + 16
-                rect(a, 163, half, 26, PALE)
-                label(a + 6, 181, "TIME BLOCKS", 11)
-                step = (h - 241) / (closes - opens)
+                rect(a, 200, half, 23, PALE)
+                label(a + 6, 216, "TIME BLOCKS", 11)
+                step = (h - 280) / (closes - opens)
                 for j in range(closes - opens):
-                    y = 189 + step * j
+                    y = 223 + step * j
                     label(
                         a + 3,
                         y + min(16, step - 1),
@@ -660,57 +870,15 @@ def build(values, agenda=None):
                         highlight,
                     )
                     line(a, y + step, a + half, y + step)
-            elif s == "Tasks":
-                items = [("Rolling list", ("roll", d.replace(day=1)))]
-                if "Work" in groups:
-                    items += [
-                        (t, ("Work", t, 1)) for t in ("Master list", "Priority matrix")
-                    ]
-                else:
-                    items += [
-                        (t, ("task-tool", t))
-                        for t in ("Master list", "Priority matrix")
-                    ]
-                tabs(items, 158)
-                table(
-                    [
-                        ("+One big task", 1),
-                        ("+Three medium tasks", 3),
-                        ("+Five small tasks", 5),
-                        ("Brain dump|Carry forward", 2),
-                        ("+Tomorrow", 2),
-                    ],
-                    top=207,
-                )
             else:
-                spec = {
-                    "Meals": "Breakfast;Lunch;Dinner;Snacks and water;Prep and budget",
-                    "Journal": "Mood;Today;Remember;Tomorrow",
-                    "Gratitude": "Morning gratitude;Intention;Evening highlights;Tomorrow",
-                    "Notes": [
-                        ("Mood|Weather|Water", 1),
-                        ("Quote of the day", 1),
-                        ("Meals and snacks", 2),
-                        ("Extra notes", 10),
-                    ],
-                }.get(s, GROUPS["Work"]["Meeting notebook"])
-                if s in ("Journal", "Gratitude", "Meals"):
-                    tabs(
-                        [
-                            (
-                                {
-                                    "Journal": "One line a day",
-                                    "Gratitude": "Monthly gratitude list",
-                                    "Meals": "Kitchen and grocery budget",
-                                }[s],
-                                (s, d.replace(day=1), "index"),
-                            )
-                        ],
-                        158,
-                    )
-                    table(spec, top=207)
-                else:
-                    table(spec)
+                sheet(
+                    (
+                        "Meeting"
+                        if s.startswith("Meet")
+                        else "Day notes" if s == "Notes" else s
+                    ),
+                    200,
+                )
             if entries:
                 button(
                     x + width - 106,
@@ -727,7 +895,15 @@ def build(values, agenda=None):
                 nxt = ("agenda", d, k + 12) if k + 12 < len(entries) else None
                 prev = ("agenda", d, k - 12) if k > 12 else ("agenda", d) if k else None
                 page(key, f"{d:%b %d}   /   Agenda", "Dates", prev, nxt)
-                tabs([("Day", (d, kinds[0]))], 113)
+                tabs(
+                    [
+                        ("Day", (d, kinds[0])),
+                        ("Week", week(d)),
+                        ("Capture", ("capture", week(d))),
+                    ]
+                    + [(t, (d, t)) for t in kinds if t in ("Tasks", "Notes", "Meet 1")],
+                    113,
+                )
                 for j, v in enumerate(entries[k : k + 12]):
                     y = 181 + j * (h - 220) / 12
                     label(x, y, v, 14)
@@ -735,12 +911,22 @@ def build(values, agenda=None):
     if "Tasks" in kinds and "Work" not in groups:
         for t in ("Master list", "Priority matrix"):
             page(("task-tool", t), t, "Dates")
-            tabs([("Calendar", "calendar")], 113)
-            table(GROUPS["Work"][t])
+            tabs(
+                [
+                    ("Calendar", "calendar"),
+                    ("Master list", ("task-tool", "Master list")),
+                    ("Matrix", ("task-tool", "Priority matrix")),
+                    ("Capture", ("capture", weeks[0])),
+                ],
+                113,
+                ("task-tool", t),
+            )
+            sheet(t)
     for g, items in groups.items():
         page(g, g, g)
+        button(x + width - 88, 60, 89, 33, "Finder", "finder")
         grid([(s, (g, s, 1)) for s in items], cols=3 if len(items) > 18 else 2)
-        for s, spec in items.items():
+        for s in items:
             for i in range(1, copies + 1):
                 page(
                     (g, s, i),
@@ -750,37 +936,36 @@ def build(values, agenda=None):
                     (g, s, i + 1) if i < copies else None,
                 )
                 tabs(
-                    [(g, g)] + [(str(j), (g, s, j)) for j in range(1, copies + 1)],
+                    [(g, g), ("Finder", "finder")]
+                    + [(str(j), (g, s, j)) for j in range(1, copies + 1)],
                     113,
                     (g, s, i),
                 )
-                if g == "Productivity":
-                    tabs(
-                        [
-                            (
-                                t.replace("Next actions", "Next").replace(
-                                    "Weekly review", "Review"
-                                ),
-                                (g, t, i),
-                            )
-                            for t in items
-                        ],
-                        156,
-                    )
-                    table(spec, top=200)
-                elif g in {"Home", "Emergency"} and s in REFERENCES:
+                nav = [
+                    (label, (group, label, j))
+                    for group, label, j in related(groups, g, s, i)
+                ]
+                if g == "Health" and s in (
+                    "Self care",
+                    "Habits",
+                    "Year in pixels",
+                    "Wheel of life",
+                ):
+                    nav = [("Weekly index", "wellness")] + nav[:4]
+                tabs(nav or [("Finder", "finder")], 155)
+                if g in {"Home", "Emergency"} and s in REFERENCES:
                     lines = REFERENCES[s]
                     for j, (head, desc) in enumerate(lines):
-                        y = 176 + j * (h - 210) / len(lines)
+                        y = 210 + j * (h - 240) / len(lines)
                         label(x, y, head, 12, highlight, width * 0.24)
                         label(x + width * 0.25, y, desc, 12, INK, width * 0.75)
                         line(x, y + 10, x + width, y + 10)
                 elif g == "Health" and s == "Year in pixels":
                     pixels(
                         x,
-                        157,
+                        199,
                         width,
-                        h - 246,
+                        h - 288,
                         lambda a, b, t: label(a, b, t, 10, INK, center=True),
                         lambda a, b, u, v: rect(a, b, u, v, edge=RULE),
                     )
@@ -788,9 +973,9 @@ def build(values, agenda=None):
                         x, h - 58, "Mood key    /    Skip Feb 29 in non-leap years", 11
                     )
                 elif g == "Health" and s == "Wheel of life":
-                    r = min((h - 312) / 2, width * 0.32)
+                    r = min((h - 356) / 2, width * 0.32)
                     cx = x + width / 2
-                    cy = 199 + r
+                    cy = 243 + r
                     for j, title in enumerate(
                         [
                             "Rest",
@@ -823,55 +1008,13 @@ def build(values, agenda=None):
                 elif g == "Home" and s == "Recipes" or g == "Library" and s == "Recipe":
                     label(
                         x,
-                        179,
+                        212,
                         "Vegetarian    Vegan    Gluten-free    Dairy-free    Quick      /      Rating",
                         12,
                     )
-                    stars(c, x + width - 85, h - 175)
-                    table(spec + [("Next time", 1)], top=195)
-                elif g == "Work" and s in (
-                    "Project plan",
-                    "Resources",
-                    "Project meetings",
-                ):
-                    tabs(
-                        [
-                            (t, (g, t, i))
-                            for t in ("Project plan", "Project meetings", "Resources")
-                        ],
-                        157,
-                    )
-                    table(spec, top=203)
-                elif g == "Health" and s == "Self care":
-                    tabs(
-                        [
-                            ("Weekly index", "wellness"),
-                            ("Toolkit", (g, "Toolkit", i)),
-                            ("Wheel", (g, "Wheel of life", i)),
-                            ("Year in pixels", (g, "Year in pixels", i)),
-                        ],
-                        157,
-                    )
-                    table(spec, top=205)
-                elif g == "Money" and s == "Budget":
-                    tabs(
-                        [
-                            (t, (g, t, i))
-                            for t in ("Bills", "Debt payoff", "Savings", "Transactions")
-                        ],
-                        157,
-                    )
-                    table(spec, top=205)
-                elif g == "Home" and s == "Pet profile":
-                    tabs(
-                        [
-                            ("Pet sitter", (g, "Pet sitter", i)),
-                            ("Pets", (g, "Pets", i)),
-                        ],
-                        157,
-                    )
-                    table(spec, top=205)
-                elif s == "Mind map":
+                    stars(c, x + width - 85, h - 208)
+                    sheet(s, 225)
+                elif g == "Work" and s == "Mind map":
                     for j in range(8):
                         a = w / 2 + width * 0.35 * cos(j * pi / 4)
                         b = h / 2 + 50 + (h - 230) * 0.38 * sin(j * pi / 4)
@@ -879,7 +1022,7 @@ def build(values, agenda=None):
                         rect(a - 60, b - 25, 120, 50, WHITE, INK)
                     rect(w / 2 - 60, h / 2 + 25, 120, 50, PALE, INK)
                 else:
-                    table(spec)
+                    sheet(s if g in GROUPS else "Custom", 200)
     if "Health" in groups:
         page("wellness", "Weekly check-ins", "Health")
         for j, d in enumerate(weeks):
@@ -900,11 +1043,87 @@ def build(values, agenda=None):
                 [
                     ("Weeks", "wellness"),
                     ("Planner", d),
+                    ("Review", ("reflect", d)),
                     ("Toolkit", ("Health", "Toolkit", 1)),
+                    ("Habits", ("Health", "Habits", 1)),
                 ],
                 113,
             )
-            table([("Day|Mood|Energy|Rest", 7), ("What helped?", 3), ("Next week", 3)])
+            sheet("Weekly wellness")
+    for i, a in enumerate(weeks):
+        for code, title in [("capture", "Quick capture")] + (
+            [("menu", "Meal plan"), ("shop", "Shopping list")]
+            if "Meals" in kinds
+            else []
+        ):
+            page(
+                (code, a),
+                title + "   /   " + max(begin, a).strftime("%b %d"),
+                "Dates",
+                *nearby([(code, v) for v in weeks], i),
+            )
+            choices = [
+                ("Week", a),
+                ("Review", ("reflect", a)),
+                ("Day", (max(begin, a), kinds[0])),
+            ]
+            if code == "capture":
+                choices += [("Monthly list", ("roll", max(begin, a).replace(day=1)))]
+                if "Productivity" in groups:
+                    choices.append(("Inbox", ("Productivity", "Inbox", 1)))
+                tabs(choices, 113)
+                sheet("Quick capture")
+            else:
+                choices.extend([("Menu", ("menu", a)), ("Shop", ("shop", a))])
+                if "Home" in groups:
+                    choices.extend(
+                        [
+                            (t, ("Home", t, 1))
+                            for t in ("Recipes", "Grocery route", "Kitchen stock")
+                        ]
+                    )
+                tabs(choices, 113, (code, a))
+                if code == "shop":
+                    sheet("Shopping list")
+                else:
+                    for j in range(7):
+                        d = a + j * DAY
+                        dy = (h - 202) / 7
+                        y = 160 + j * dy
+                        if begin <= d <= end:
+                            button(x, y, 78, dy - 4, d.strftime("%a %d"), (d, "Meals"))
+                            for k, t in enumerate(
+                                ["Breakfast", "Lunch", "Dinner", "Prep"]
+                            ):
+                                u = (width - 86) / 4
+                                label(x + 86 + u * k, y + 12, t, 10, highlight)
+                                line(
+                                    x + 86 + u * k,
+                                    y + dy - 5,
+                                    x + 86 + u * (k + 1) - 6,
+                                    y + dy - 5,
+                                )
+    if groups:
+        entries = sorted([(s, g) for g, items in groups.items() for s in items])
+        chunks = [entries[i : i + 18] for i in range(0, len(entries), 18)]
+        ids = ["finder"] + [("finder", j) for j in range(1, len(chunks))]
+        for j, items in enumerate(chunks):
+            page(
+                ids[j],
+                "Activity finder",
+                "Desk",
+                *nearby(ids, j),
+                sub="Choose a title to open the first copy",
+            )
+            tabs(
+                [
+                    (block[0][0][:3] + " - " + block[-1][0][:3], ids[k])
+                    for k, block in enumerate(chunks)
+                ],
+                113,
+                ids[j],
+            )
+            grid([(s + "  /  " + g, (g, s, 1)) for s, g in items], 165, 2)
     c.save()
     return buf.getvalue()
 
@@ -913,12 +1132,20 @@ def nearby_days(d, s, begin, end):
     return ((d - DAY, s) if d > begin else None, (d + DAY, s) if d < end else None)
 
 
-if __name__ == "__main__":
+def edition(pair):
     from pathlib import Path
 
-    for start in ["Monday", "Sunday"]:
-        for side in ["Right", "Left"]:
-            suffix = " Left" if side == "Left" else ""
-            Path(f"dist/InkFolio 2027 {start}{suffix}.pdf").write_bytes(
-                build({"week": start, "hand": side, "holidays": "US"})
-            )
+    start, side = pair
+    suffix = " Left" if side == "Left" else ""
+    Path(f"dist/InkFolio 2027 {start}{suffix}.pdf").write_bytes(
+        build({"week": start, "hand": side, "holidays": "US"})
+    )
+    print("Built", start, side, flush=True)
+
+
+if __name__ == "__main__":
+    from concurrent.futures import ProcessPoolExecutor
+    from itertools import product
+
+    with ProcessPoolExecutor(max_workers=2) as pool:
+        list(pool.map(edition, product(["Monday", "Sunday"], ["Right", "Left"])))
