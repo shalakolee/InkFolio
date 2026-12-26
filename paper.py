@@ -71,7 +71,17 @@ def tabs(items, y=119, active=None, x=L, w=W):
         link(key, a, y, step - 2, 33)
 
 
-def page(key, book, title, prev=None, nxt=None, home="Index", detail=""):
+def page(
+    key,
+    book,
+    title,
+    prev=None,
+    nxt=None,
+    home="Index",
+    detail="",
+    month_links=None,
+    active=None,
+):
     assert key not in keys, key
     if keys:
         c.showPage()
@@ -87,6 +97,10 @@ def page(key, book, title, prev=None, nxt=None, home="Index", detail=""):
     line(L, 57, R, 57, ink, 1.1)
     text(L, 98, title, 36, serif, limit=365 if detail else W)
     text(R, 95, detail.upper(), 11, bold, rust, "end", 170)
+    if month_links:
+        tabs(month_links, 805, active)
+        tabs([("<", prev), (">", nxt)], 15, x=382, w=108)
+        return
     line(L, 807, R, 807, ink)
     for x, label, dest in [
         (94, "<   Previous", prev),

@@ -200,6 +200,8 @@ def preview():
     cfg["end"] = cfg["start"]
     cfg["copies"] = 1
     page = int(cfg.pop("page"))
+    if page == 8:
+        page += sum(s in cfg["modules"] for s in ("Meals", "Journal", "Gratitude"))
     with pymupdf.open(
         stream=folio.build(cfg, sync.agenda(sync.read())), filetype="pdf"
     ) as pdf:

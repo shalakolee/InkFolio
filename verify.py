@@ -62,6 +62,23 @@ def check(path):
                         )
                     ]
                 )
+        if path.name.startswith("InkFolio 2027"):
+            # The year view links to the month headers and the first page of each day.
+            destinations = [n for n in graph[2] if 2 < n < doc.get_toc()[2][2] - 1]
+            assert len(destinations) == 365 + 12
+            months = sorted(destinations)[:12]
+            assert len(months) == 12
+            daily = [n for n in destinations if n not in months]
+            for offset, n in enumerate(daily):
+                d = date(2027, 1, 1) + offset * dated.DAY
+                assert f"{d:%A, %B} {d.day}, 2027" in doc[n].get_text()
+                assert n in graph[months[d.month - 1]]
+                for page in range(n, n + 11):
+                    assert set(months).issubset(graph[page])
+                    assert set(range(n, n + 11)).issubset(graph[page])
+            assert "Today's win".upper() in doc[daily[0]].get_text()
+            assert "M5" in doc[daily[-1]].get_text()
+            assert "CPR basics" in doc[doc.get_toc()[-2][2] - 1].get_text()
         return len(doc), sum(map(len, graph))
 
 

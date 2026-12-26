@@ -2,7 +2,7 @@
 
 An independent, offline planner collection based on the publicly described [All-in-One workflows](https://rmkly.com/products/all-in-one-bundle). Original stationery and pen paths. No developer mode, background service or tablet modifications.
 
-## Version 2
+## Version 2.1
 
 ### Start from a phone or iPad
 
@@ -10,11 +10,24 @@ Download a single planner directly. These links always point to the latest stabl
 
 **[Monday start](https://github.com/shalakolee/InkFolio/releases/latest/download/InkFolio-2027-Monday.pdf)** Â· **[Sunday start](https://github.com/shalakolee/InkFolio/releases/latest/download/InkFolio-2027-Sunday.pdf)** Â· [All individual PDFs](https://github.com/shalakolee/InkFolio/releases/latest)
 
+**Left-edge tabs** · [Monday](https://github.com/shalakolee/InkFolio/releases/latest/download/InkFolio-2027-Monday-Left.pdf) · [Sunday](https://github.com/shalakolee/InkFolio/releases/latest/download/InkFolio-2027-Sunday-Left.pdf)
+
 Sign into the reMarkable app using the account paired with your tablet. On iPhone or iPad, open the downloaded PDF, tap Share and choose Import with reMarkable. On Android, open the reMarkable app, tap Import and select the PDF. Sync over Wi-Fi and open My files on the Paper Pro. See [reMarkable's import guide](https://support.remarkable.com/articles/Knowledge/Importing-and-exporting-files).
 
 The PDF works offline after import. To get a revised edition on mobile, download it again and keep your annotated copy. The imported file cannot check GitHub. Studio is optional for personalization, automatic updates and other desktop features. Native sticker notebooks use the separate USB import route.
 
 [Download InkFolio.zip](https://github.com/shalakolee/InkFolio/releases/latest). Extract it, then import **InkFolio 2027 Monday.pdf** or **InkFolio 2027 Sunday.pdf** for the unified planner. Tap the cover, then use Dashboard, Dates and the colored edge tabs. The other year folders hold the original individual books. Nothing on the tablet requires an account with InkFolio.
+
+### New in 2.1
+
+Each unified 2027 edition includes a date-linked miniature year calendar, month shortcuts along the bottom, five meetings per day (M1 to M5), and a separate +Note page per date. Use the monthly One line, Thanks and Kitchen tabs for the journal, gratitude lists and food planning. The ready-made calendars use US holidays. Studio can change the region or remove holidays.
+
+* **Planning** adds daily wins and tomorrow prompts, mood, weather, water, quote and meals, a master list, matrix, brain dump and tomorrow checklist. Open Undated Meetings for recurring meetings and an action index. Productivity links the inbox to each workflow section. Projects links meetings and resources to each project.
+* **At home** adds kitchen stock, meal ideas, guests, weekly budgets, a recipe wish list, ingredient checkboxes, dietary tags and a five-star scale. Pet profiles include sitter notes, feeding details and clinic contacts. Open Budget for bills, remaining funds and debt payoff.
+* **Selfcare** adds a Year in pixels grid, weekly check-ins and a toolkit. In the unified planner, open Health, then Self care for the weekly index and life wheel. Open Emergency for individual health cards and first-aid inventories.
+* **References** use [NIST kitchen equivalents](https://www.nist.gov/pml/owm/metric-si/metric-kitchen/metric-kitchen-cooking-measurement-equivalencies), [Red Cross hands-only CPR](https://www.redcross.org/take-a-class/cpr/performing-cpr/hands-only-cpr) and [American Heart Association emergency guidance](https://www.heart.org/en/health-topics/cardiac-arrest/emergency-treatment-of-cardiac-arrest). The CPR quick reference is for witnessed sudden collapse in a teen or adult. Follow local emergency dispatcher instructions. These pages do not replace training.
+
+Keep previous annotated copies when importing a new version. Page numbers and destinations have changed. Select the Left PDF to put section tabs on the left. The other editions have right-edge tabs.
 
 ### Studio
 
@@ -53,7 +66,7 @@ All dated volumes include a linked year, twelve monthly calendars, partial weeks
 | Work | Pages and tools |
 | --- | --- |
 | Daily Planner | Goals, top three, half-hour schedule from 05 to 23, tasks and notes |
-| Meeting Notes | Four meetings per date, monthly follow-ups, attendees, agenda, discussion, decisions, owner and due date |
+| Meeting Notes | Five meetings per date, monthly follow-ups, attendees, agenda, discussion, decisions, owner and due date |
 | Undated Meetings | 12 directories of 32 meetings, each with a full extra notes page |
 | To-Do | One large, three medium and five small tasks, carryover and rolling monthly list |
 | Productivity | Inbox, clarification, next actions, projects, delegates, someday, reference and weekly reviews |
@@ -70,7 +83,7 @@ All dated volumes include a linked year, twelve monthly calendars, partial weeks
 | Pets | Six profiles, contacts, vaccines, visits, care, weight and expenses |
 | Emergency Binder | 15 sections covering contacts, health, dependents, utilities, insurance, documents, evacuation and more |
 
-**Ultimate** combines the daily planner, two meeting slots per day, 1-3-5 tasks and monthly rolling lists. **Stickers** includes 24 pen drawings in four colors. For more writing space use the tablet's add-note-page feature. The fixed links continue to refer to the original pages. Written values, totals and carryovers are manual. Avoid storing secrets in documents synced or shared with others.
+**Ultimate** combines the daily planner, five meeting slots per day, 1-3-5 tasks and monthly rolling lists. **Stickers** includes 24 pen drawings in four colors. For more writing space use the tablet's add-note-page feature. The fixed links continue to refer to the original pages. Written values, totals and carryovers are manual. Avoid storing secrets in documents synced or shared with others.
 
 ## Build and verify
 

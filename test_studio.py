@@ -123,7 +123,7 @@ class StudioTests(unittest.TestCase):
     def test_launcher(self):
         import launch
 
-        tag = "v2.1.0"
+        tag = "v2.2.0"
         folder = sync.ROOT / tag
         folder.mkdir()
         archive = folder / "InkFolio.zip"

@@ -1,4 +1,5 @@
 import calendar
+import holidays
 from datetime import date, timedelta
 from paper import (
     L,
@@ -26,9 +27,18 @@ from paper import (
 DAY = timedelta(days=1)
 months = range(1, 13)
 books = {
-    "Ultimate": ["Plan", "Meet 1", "Meet 2", "Tasks"],
-    "Daily Planner": ["Plan"],
-    "Meeting Notes": ["Meet 1", "Meet 2", "Meet 3", "Meet 4"],
+    "Ultimate": [
+        "Plan",
+        "Meet 1",
+        "Meet 2",
+        "Meet 3",
+        "Meet 4",
+        "Meet 5",
+        "Tasks",
+        "Notes",
+    ],
+    "Daily Planner": ["Plan", "Notes"],
+    "Meeting Notes": ["Meet 1", "Meet 2", "Meet 3", "Meet 4", "Meet 5", "Notes"],
     "To-Do": ["Tasks"],
     "Daily Journal": ["Journal"],
     "Gratitude": ["Gratitude"],
@@ -40,7 +50,7 @@ def meeting(top=168):
     form(
         [
             ("Subject | Date and time", 1),
-            ("Attendees", 1),
+            ("Attendees|Location", 1),
             ("Agenda", 2),
             ("Discussion", 6),
             ("Decisions", 2),
@@ -53,12 +63,23 @@ def meeting(top=168):
 def daily(kind):
     if kind == "Plan":
         field("+Top three", 168, 130, 48, 262, 3)
-        field("+To do", 313, 269, 48, 262, 7)
-        field("Notes", 597, 190, 48, 262, 5)
+        field("+To do", 310, 179, 48, 262, 5)
+        field("Notes", 502, 120, 48, 262, 3)
+        field("Today's win", 635, 66, 48, 262, 1)
+        field("Tomorrow", 714, 73, 48, 262, 1)
         field("Schedule", 168, 619, 328, 272, 18)
         for i in range(18):
             text(334, 214 + i * 33, f"{i+5:02}", 10, bold, rust)
             line(359, 209 + i * 33, 600, 209 + i * 33, rule, 0.35)
+    elif kind == "Notes":
+        form(
+            [
+                ("Mood|Weather|Water", 1),
+                ("Quote of the day", 1),
+                ("Meals and snacks", 2),
+                ("Extra notes", 12),
+            ]
+        )
     elif kind.startswith("Meet"):
         meeting()
     elif kind == "Tasks":
@@ -67,7 +88,8 @@ def daily(kind):
                 ("+01    One big task", 1),
                 ("+03    Medium tasks", 3),
                 ("+05    Small tasks", 5),
-                ("Waiting on  /  move forward", 3),
+                ("Brain dump|Waiting on", 2),
+                ("+Tomorrow", 2),
             ]
         )
     elif kind == "Journal":
@@ -105,6 +127,7 @@ def daily(kind):
 def build(year, first, book):
     kinds = books[book]
     cal = calendar.Calendar(first)
+    festivals = holidays.US(years=[year])
     begin, end = date(year, 1, 1), date(year, 12, 31)
     anchor = begin - (begin.weekday() - first) % 7 * DAY
     weeks = [anchor + i * 7 * DAY for i in range((end - anchor).days // 7 + 1)]
@@ -118,8 +141,17 @@ def build(year, first, book):
     def week(d):
         return weeks[(d - anchor).days // 7]
 
-    def header(key, title, prev=None, nxt=None, detail=""):
-        page(key, book + "  /  " + str(year), title, prev, nxt, str(year), detail)
+    def header(key, title, prev=None, nxt=None, detail="", **options):
+        page(
+            key,
+            book + "  /  " + str(year),
+            title,
+            prev,
+            nxt,
+            str(year),
+            detail,
+            **options,
+        )
 
     def month(m):
         return f"m:{m}" if m in months else None
@@ -149,9 +181,17 @@ def build(year, first, book):
         "Gratitude": ["Review"],
         "Meeting Notes": ["Follow-ups"],
     }[book]
+    tools = {
+        "Meals": ["Meal ideas", "Kitchen stock"],
+        "To-Do": ["Master list", "Priority matrix"],
+        "Ultimate": ["Master list", "Priority matrix"],
+        "Daily Journal": ["Guide"],
+        "Gratitude": ["Guide"],
+    }.get(book, [])
     for m in months:
         title = calendar.month_name[m]
         nav = [("Calendar", month(m))] + [(s, s + str(m)) for s in extras]
+        nav += [(s, s) for s in tools]
         header(month(m), title, month(m - 1), month(m + 1), "Tap W for week")
         tabs(nav, active=month(m))
         rows = cal.monthdatescalendar(year, m)
@@ -174,17 +214,56 @@ def build(year, first, book):
                         bold,
                         ink if d.month == m else rust,
                     )
+                    if d in festivals:
+                        words = festivals[d].replace(" (observed)", "*").split()
+                        for idx, word in enumerate(words[:4]):
+                            text(
+                                x + 4,
+                                y + 32 + idx * 11,
+                                word[:12],
+                                9,
+                                regular,
+                                rust,
+                                limit=68,
+                            )
                     link(day(d), x, y, 74, 76)
-        field("Monthly focus", 200 + len(rows) * 76, 587 - len(rows) * 76)
+        top = 200 + len(rows) * 76
+        if book == "Meals":
+            field("Occasions & guests", top, 787 - top, L, 244)
+            field("Week|Planned|Spent", top, 787 - top, 306, 294, len(rows))
+            for i, row in enumerate(rows):
+                text(
+                    311,
+                    top + 25 + (762 - top) * (i + 0.65) / len(rows),
+                    row[0].strftime("%b %d"),
+                    10,
+                )
+        else:
+            field(
+                (
+                    "Gratitude list - people|Things"
+                    if book == "Gratitude"
+                    else "Important dates|Monthly focus"
+                ),
+                top,
+                787 - top,
+            )
         for s in extras:
             header(s + str(m), title, detail=s)
             tabs(nav, active=s + str(m))
             if s == "One line a day":
                 for i in range(calendar.monthrange(year, m)[1]):
                     y = 170 + i * 20
-                    text(50, y + 13, i + 1, 11, bold, teal)
-                    link(day(date(year, m, i + 1)), 48, y - 2, 38, 20)
-                    line(78, y + 16, R, y + 16)
+                    text(
+                        50,
+                        y + 13,
+                        date(year, m, i + 1).strftime("%a %d"),
+                        11,
+                        bold,
+                        teal,
+                    )
+                    link(day(date(year, m, i + 1)), 48, y - 2, 52, 20)
+                    line(104, y + 16, R, y + 16)
             elif s == "Review":
                 form(
                     [
@@ -241,6 +320,40 @@ def build(year, first, book):
                 ]
             )
 
+    for tool in tools:
+        header(tool, tool)
+        tabs([(s, s) for s in tools] + [("Year", "home")], active=tool)
+        if tool == "Guide":
+            lines = [
+                "Tap a month name on the year page or tap a date to jump straight to it.",
+                "Open a week with its W number. Tap a day label to write on its full page.",
+                "Use the month strip below each day and the arrows to move through dates.",
+                (
+                    "For a short entry tap One line a day, then tap a weekday for the full journal."
+                    if book == "Daily Journal"
+                    else "Use the two lists below each calendar for people and things you appreciate."
+                ),
+                "Open Review from the month to reflect. A star marks an observed US holiday.",
+            ]
+            for i, t in enumerate(lines):
+                text(50, 193 + i * 47, f"{i+1:02}", 12, bold, rust)
+                text(84, 193 + i * 47, t, 13, regular, limit=512)
+            field("My intentions", 435, 350)
+        else:
+            form(
+                {
+                    "Meal ideas": [("Breakfast|Lunch", 8), ("Dinner|Snacks", 8)],
+                    "Kitchen stock": [
+                        ("Item|Location|Quantity|Use by", 13),
+                        ("+Restock", 3),
+                    ],
+                    "Master list": [("+Task|Priority|Due|Next step", 17)],
+                    "Priority matrix": [
+                        ("Do now|Schedule", 8),
+                        ("Delegate|Eliminate", 8),
+                    ],
+                }[tool]
+            )
     d = begin
     while d <= end:
         for kind in kinds:
@@ -250,11 +363,22 @@ def build(year, first, book):
                 day(d - DAY, kind),
                 day(d + DAY, kind),
                 kind,
+                month_links=[(calendar.month_abbr[m], month(m)) for m in months],
+                active=month(d.month),
             )
             items = [(d.strftime("%b"), month(d.month)), ("Week", week(d))]
             items += [(s, day(d, s)) for s in kinds]
             if extras[0] == "Rolling tasks":
                 items.append(("Monthly", "Rolling tasks" + str(d.month)))
+            if kind == "Tasks":
+                items += [("Master", "Master list"), ("Matrix", "Priority matrix")]
+            if book in ("Gratitude", "Daily Journal", "Meals"):
+                items += [(t, t) for t in tools]
+            if book == "Daily Journal":
+                items.append(("One line", "One line a day" + str(d.month)))
+            items = [
+                (s.replace("Meet ", "M") if len(items) > 8 else s, k) for s, k in items
+            ]
             tabs(items, active=day(d, kind))
             daily(kind)
         d += DAY

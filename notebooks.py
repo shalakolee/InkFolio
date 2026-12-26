@@ -9,7 +9,8 @@ layouts = {
     "Brief": [
         ("Project and sponsor", 1),
         ("Outcome and measures", 3),
-        ("Scope", 4),
+        ("In scope|Out of scope", 3),
+        ("Status   /   To do      Active      Done", 1),
         ("People and responsibilities", 4),
         ("Constraints and budget", 3),
     ],
@@ -40,7 +41,7 @@ layouts = {
     "Recipe": [
         ("Name", 1),
         ("Serves|Prep|Cook|Temperature", 1),
-        ("Ingredients|Amount", 6),
+        ("+Ingredients|Amount", 6),
         ("Method", 6),
         ("Source and rating", 1),
     ],
@@ -48,15 +49,17 @@ layouts = {
         ("Variations and substitutions", 5),
         ("Storage and reheating", 3),
         ("Pairings", 3),
-        ("Notes", 5),
+        ("Next time and notes", 5),
     ],
     "Profile": [
-        ("Name|Species and breed|Born", 1),
+        ("Name|Species and breed|Born|Color", 1),
         ("Microchip and registration", 2),
-        ("Vet and emergency contacts", 3),
+        ("Vet and clinic|Phone and emergency", 1),
+        ("Clinic address", 1),
         ("Allergies and conditions", 3),
         ("Insurance", 2),
-        ("Care instructions", 3),
+        ("Care instructions", 2),
+        ("Food brand|Treats", 1),
     ],
     "Health": [("Date|Vet and reason|Treatment|Return", 8), ("Vaccine|Given|Due", 6)],
     "Care": [
@@ -81,7 +84,146 @@ layouts = {
         ("Next month", 4),
     ],
     "Notes": [("Notes", 17)],
+    "Pet sitter": [
+        ("Carer and dates|Backup contact", 2),
+        ("Routine and habits", 4),
+        ("Food brand|Portion|Treats", 2),
+        ("Where to find supplies", 3),
+        ("Emergency plan and contacts", 3),
+    ],
+    "Resources": [
+        ("Document or tool|Location|Owner", 10),
+        ("Access notes and dependencies", 5),
+    ],
+    "Bills": [
+        ("+Paid / bill|Due date|Amount", 10),
+        ("Income|Bills + savings|Left to spend", 2),
+        ("Adjustments", 3),
+    ],
+    "Debt payoff": [
+        ("Debt|Starting balance|Target", 2),
+        ("Date|Payment|Interest|Remaining", 13),
+    ],
+    "Recurring": [
+        ("Meeting series|Frequency|Next date|Group / no.", 12),
+        ("Standing agenda", 3),
+    ],
+    "Action index": [("+Action|Meeting|Owner|Due", 17)],
+    "Want to try": [("+Dish|Source|Category|Try on", 17)],
+    "Toolkit": [
+        ("What helps me recharge?", 3),
+        ("Early warning signs", 3),
+        ("People I can call", 3),
+        ("Small steps for a hard day", 4),
+        ("My reset routine", 2),
+    ],
 }
+
+
+REFERENCES = {
+    "Recipe guide": [
+        (
+            "Start at the directory",
+            "Select a category and write a dish beside a free number.",
+        ),
+        (
+            "Open a recipe",
+            "Tap that number. Circle any dietary tags that apply and fill the stars.",
+        ),
+        (
+            "Ingredients",
+            "Tick off ingredients as you prepare them. Record amounts and units.",
+        ),
+        ("Kitchen notes", "Add storage, serving ideas and changes for next time."),
+        (
+            "Want to try",
+            "Save dishes and sources before assigning them a permanent number.",
+        ),
+        (
+            "Conversions",
+            "Use the kitchen reference for approximate US cooking volumes.",
+        ),
+    ],
+    "Conversions": [
+        ("US kitchen measures", "Approximate volumes for cooking"),
+        ("1 teaspoon", "5 mL"),
+        ("1 tablespoon", "3 teaspoons   /   15 mL"),
+        ("1 fluid ounce", "2 tablespoons   /   30 mL"),
+        ("1/4 cup", "4 tablespoons   /   60 mL"),
+        ("1/3 cup", "80 mL"),
+        ("1/2 cup", "8 tablespoons   /   120 mL"),
+        ("3/4 cup", "180 mL"),
+        ("1 cup", "16 tablespoons   /   240 mL"),
+        ("Oven temperatures", "350 F = 177 C     /     400 F = 204 C"),
+        ("Source", "NIST   /   Metric Kitchen, Cooking Measurement Equivalencies"),
+    ],
+    "CPR basics": [
+        ("Hands-only CPR", "For a teen or adult you see suddenly collapse."),
+        ("Check safety", "If safe, tap the shoulder and shout. Check breathing."),
+        ("Call now", "No response? Call 911 in the US or the local emergency number."),
+        ("Get help", "Put the phone on speaker. Send someone for an AED."),
+        (
+            "Start CPR",
+            "Unresponsive and not breathing normally or only gasping? Push now.",
+        ),
+        (
+            "Hand position",
+            "Place the heel of one hand in the center of the chest, other hand on top.",
+        ),
+        (
+            "Compress",
+            "Keep arms straight. Press hard and fast, 100 to 120 times a minute.",
+        ),
+        (
+            "Depth",
+            "For adults aim for about 2 inches (5 cm). Let the chest fully recoil.",
+        ),
+        (
+            "AED",
+            "Turn it on as soon as it arrives. Follow prompts. Stand clear for analysis and shock.",
+        ),
+        (
+            "Continue",
+            "Resume CPR when prompted until normal breathing returns or responders take over.",
+        ),
+        (
+            "Other emergencies",
+            "For children, drowning or overdose, follow dispatcher instructions for CPR with breaths.",
+        ),
+        (
+            "Reference",
+            "American Red Cross and American Heart Association   /   Follow the dispatcher.",
+        ),
+    ],
+}
+
+
+def stars(canvas, x, y):
+    canvas.saveState()
+    canvas.setLineWidth(1)
+    canvas.setStrokeColor(p.teal)
+    for n in range(5):
+        path = canvas.beginPath()
+        for j in range(10):
+            angle = j * math.pi / 5
+            r = 7 if j % 2 == 0 else 3.4
+            (path.moveTo if j == 0 else path.lineTo)(
+                x + n * 18 + r * math.sin(angle), y + r * math.cos(angle)
+            )
+        path.close()
+        canvas.drawPath(path)
+    canvas.restoreState()
+
+
+def pixels(a, b, width, height, write, outline):
+    dx, dy = width / 13, height / 32
+    for i in range(12):
+        write(a + (i + 1.5) * dx, b + 0.7 * dy, calendar.month_abbr[i + 1])
+    for j in range(31):
+        write(a + dx / 2, b + (j + 1.7) * dy, str(j + 1))
+        for i in range(12):
+            if j < calendar.monthrange(2028, i + 1)[1]:
+                outline(a + (i + 1) * dx, b + (j + 1) * dy, dx, dy)
 
 
 def wheel():
@@ -120,7 +262,35 @@ def habits():
 
 
 def draw(label):
-    if label == "Meeting":
+    if label in REFERENCES:
+        for i, (head, desc) in enumerate(REFERENCES[label]):
+            y = 182 + i * 49
+            text(50, y, head.upper(), 11, bold, teal)
+            text(50, y + 18, desc, 13, p.regular, limit=544)
+            line(48, y + 27, 600, y + 27)
+    elif label == "Year in pixels":
+        pixels(
+            48,
+            168,
+            552,
+            540,
+            lambda x, y, t: text(x, y, t, 10, bold, teal, "mid"),
+            lambda x, y, w, h: box(x, y, w, h, edge=p.rule),
+        )
+        field("Mood color key    /    Skip Feb 29 in non-leap years", 720, 66, rows=1)
+    elif label == "Recipe":
+        text(
+            48,
+            181,
+            "Circle   /   Vegetarian     Vegan     Gluten-free     Dairy-free     Quick",
+            11,
+            bold,
+            teal,
+        )
+        text(459, 181, "Rating", 11)
+        stars(p.c, 509, p.H - 177)
+        form(layouts[label], top=198)
+    elif label == "Meeting":
         meeting()
     elif label == "Wheel":
         wheel()
@@ -138,13 +308,50 @@ def draw(label):
 
 def indexed(book, labels, views, per=1):
     p.start("Library/" + book)
+    tools = {
+        "Recipes": ["Want to try", "Conversions", "Recipe guide"],
+        "Selfcare": ["Year in pixels", "Weeks", "Toolkit"],
+        "Undated Meetings": ["Recurring", "Action index"],
+    }.get(book, [])
+    links = [(s, s) for s in tools]
     page("home", book, book, detail="Directory")
+    if tools:
+        tabs(links)
+    origin = 168 if tools else 122
+    step = (782 - origin) / len(labels)
     for i, label in enumerate(labels):
-        y = 122 + i * 660 / len(labels)
+        y = origin + i * step
         text(50, y + 21, f"{i+1:02}", 11, bold, rust)
         text(88, y + 22, label, 15, bold, teal)
-        line(48, y + 660 / len(labels) - 4, 600, y + 660 / len(labels) - 4)
-        link((i, 0) if per == 1 else i, 48, y, 552, 660 / len(labels) - 4)
+        line(48, y + step - 4, 600, y + step - 4)
+        link((i, 0) if per == 1 else i, 48, y, 552, step - 4)
+    for tool in tools:
+        page(tool, book, tool)
+        tabs(links, active=tool)
+        if tool == "Weeks":
+            for i in range(53):
+                x = 48 + i % 6 * 92
+                y = 175 + i // 6 * 67
+                tabs([(f"Week {i+1}", ("Week", i))], y, x=x, w=90)
+            for i in range(53):
+                page(
+                    ("Week", i),
+                    book,
+                    f"Week {i+1}",
+                    ("Week", i - 1) if i else None,
+                    ("Week", i + 1) if i < 52 else None,
+                )
+                tabs(links)
+                form(
+                    [
+                        ("Week of|Intention", 1),
+                        ("Day|Mood|Energy|Rest", 7),
+                        ("What helped?", 3),
+                        ("Next week", 3),
+                    ]
+                )
+        else:
+            draw(tool)
     for i, label in enumerate(labels):
         if per > 1:
             page(i, book, label, detail="Tap a number")
@@ -167,7 +374,8 @@ def indexed(book, labels, views, per=1):
                 )
                 tabs(
                     ([("Directory", i)] if per > 1 else [])
-                    + [(s, (k, b)) for b, s in enumerate(views)],
+                    + [(s, (k, b)) for b, s in enumerate(views)]
+                    + links,
                     active=(k, j),
                 )
                 draw(v)
@@ -175,7 +383,7 @@ def indexed(book, labels, views, per=1):
 
 
 organize = {
-    "Inbox": [("Captured idea or request|Next step|When", 17)],
+    "Inbox": [("+Sorted / capture|Moved to|Next step|When", 17)],
     "Clarify": [
         ("Desired outcome", 3),
         ("+Do now", 4),
@@ -209,6 +417,16 @@ binder = {
     "Vehicles": "Vehicle|Plate|Roadside service",
     "Emergency supplies": "+Item|Location|Replace by",
     "Evacuation plan": "+Step|Responsible person|Backup",
+    "Health card": [
+        ("Name|Born|Blood type|Organ donor", 1),
+        ("Doctor|Insurance|Emergency contact", 2),
+        ("Conditions and surgeries", 3),
+        ("Allergies and medications", 3),
+        ("If I cannot speak / wishes and contact", 3),
+        ("Documents and care proxy", 2),
+    ],
+    "First aid kit": "+Supply|Quantity|Expires|Restock",
+    "CPR basics": "CPR basics",
     "Final wishes": "Instructions and document locations",
 }
 
@@ -223,6 +441,14 @@ def sections(book, data, count):
         line(48, y + 34, 600, y + 34)
         link((s, 1), 48, y, 552, 36)
     for s, spec in data.items():
+        if s == "CPR basics":
+            page((s, 1), book, s)
+            tabs(
+                [(t, (t, 1)) for t in ("Health card", "First aid kit", s)],
+                active=(s, 1),
+            )
+            draw(s)
+            continue
         for n in range(1, count + 1):
             page(
                 (s, n),
@@ -237,25 +463,52 @@ def sections(book, data, count):
                 [(str(j), (s, j)) for j in range(a, min(a + 8, count + 1))],
                 active=(s, n),
             )
-            form([(spec, 17)] if isinstance(spec, str) else spec)
+            nav = (
+                list(data)
+                if book == "Productivity"
+                else [
+                    "Health card",
+                    "First aid kit",
+                    "CPR basics",
+                    "Medical information",
+                ]
+            )
+            tabs(
+                [
+                    (
+                        t.replace("Weekly review", "Review").replace(
+                            "Next actions", "Next"
+                        ),
+                        (t, 1),
+                    )
+                    for t in nav
+                ],
+                156,
+                active=(s, 1),
+            )
+            form([(spec, 17)] if isinstance(spec, str) else spec, top=204)
     p.save()
 
 
 def build():
     months = list(calendar.month_name)[1:]
-    indexed("Budget", months, ["Plan", "Expenses", "Savings", "Review", "Notes"])
+    indexed(
+        "Budget",
+        months,
+        ["Plan", "Expenses", "Savings", "Bills", "Debt payoff", "Review", "Notes"],
+    )
     indexed(
         "Selfcare", months, ["Wheel", "Habits", "Routine", "Check-in", "Reflection"]
     )
     indexed(
         "Projects",
         [f"Project {i:02}" for i in range(1, 17)],
-        ["Brief", "Timeline", "Actions", "Delivery", "Notes"],
+        ["Brief", "Timeline", "Actions", "Meeting", "Resources", "Delivery", "Notes"],
     )
     indexed(
         "Pets",
         [f"Pet {i}" for i in range(1, 7)],
-        ["Profile", "Health", "Care", "Weight", "Costs", "Notes"],
+        ["Profile", "Health", "Care", "Weight", "Costs", "Pet sitter", "Notes"],
     )
     indexed(
         "Recipes",

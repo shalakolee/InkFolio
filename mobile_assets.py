@@ -1,4 +1,5 @@
 """Expose the exact verified PDFs as standalone mobile downloads."""
+
 from pathlib import Path
 from zipfile import ZipFile
 import re
@@ -16,7 +17,7 @@ def publishable_files(archive, output):
                 raise ValueError(item.filename)
             names.add(name)
             (output / name).write_bytes(bundle.read(item))
-    for start in ("Monday", "Sunday"):
+    for start in ("Monday", "Sunday", "Monday-Left", "Sunday-Left"):
         if f"InkFolio-2027-{start}.pdf" not in names:
             raise ValueError(f"Missing {start} edition")
     return sorted(names)
