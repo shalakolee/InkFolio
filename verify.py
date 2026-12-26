@@ -1,0 +1,82 @@
+"""Check actual PDF destinations, including the year index in both week modes."""
+
+import calendar
+from datetime import date
+from pathlib import Path
+import pymupdf as pdf
+import dated
+
+
+def check(path):
+    with pdf.open(path) as doc:
+        graph = []
+        refs = {doc.page_xref(i): i for i in range(len(doc))}
+        for page in doc:
+            assert page.rect == pdf.Rect(0, 0, 648, 864)
+            targets = []
+
+            for ref, _, _ in page.annot_xrefs():
+                dest = doc.xref_get_key(ref, "Dest")[1]
+                rect = doc.xref_get_key(ref, "Rect")[1]
+                assert page.rect.contains(
+                    pdf.Rect(list(map(float, rect.strip("[]").split())))
+                )
+                targets.append(refs[int(dest[1:].split()[0])])
+            graph.append(targets)
+        seen, stack = set(), [0]
+        while stack:
+            i = stack.pop()
+            if i not in seen:
+                seen.add(i)
+                stack.extend(graph[i])
+        assert len(seen) == len(doc), (path, len(seen), len(doc))
+        if path.parent.name != "Library":
+            year, first = path.parent.name.split()
+            year = int(year)
+            book = path.stem.removesuffix(" " + path.parent.name)
+            count = len(dated.books[book])
+            days = 365 + calendar.isleap(year)
+            base = len(doc) - count * days
+            expected = list(range(base, len(doc), count))
+            assert [i for i in graph[0] if i >= base] == expected, path
+            for n, i in enumerate(expected):
+                d = date(year, 1, 1) + dated.DAY * n
+                assert f"{d:%A, %B} {d.day}" in doc[i].get_text()
+                assert set(range(i, i + count)) <= set(graph[i])
+                assert (
+                    i
+                    in graph[1 + (d.month - 1) * (3 if book == "Daily Journal" else 2)]
+                )
+                offset = (
+                    date(year, 1, 1).weekday() - (0 if first == "Monday" else 6)
+                ) % 7
+                assert (
+                    i
+                    in graph[
+                        (
+                            1
+                            + (36 if book == "Daily Journal" else 24)
+                            + (offset + n) // 7
+                            if book != "Meals"
+                            else 25 + 2 * ((offset + n) // 7)
+                        )
+                    ]
+                )
+        return len(doc), sum(map(len, graph))
+
+
+if __name__ == "__main__":
+    files = sorted(Path("dist").glob("*/*.pdf"))
+    assert len(list(Path("dist/Library").glob("*.pdf"))) == 8
+    assert len(files) > 8
+    for folder in {f.parent for f in files if f.parent.name != "Library"}:
+        assert len(list(folder.glob("*.pdf"))) == 7
+    totals = [check(path) for path in files]
+    print(
+        len(files),
+        "PDFs,",
+        sum(t[0] for t in totals),
+        "pages,",
+        sum(t[1] for t in totals),
+        "links",
+    )

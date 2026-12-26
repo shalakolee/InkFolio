@@ -1,0 +1,47 @@
+name: Paper Pro
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: python build.py
+      - run: python verify.py
+      - run: |
+          cp README.md dist/
+          cd dist
+          zip -qr ../InkFolio.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: InkFolio
+          path: dist/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          name: release
+          path: InkFolio.zip
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+      - run: gh release create "$GITHUB_REF_NAME" InkFolio.zip --repo "$GITHUB_REPOSITORY" --verify-tag --title "InkFolio $GITHUB_REF_NAME" --notes "Extract the archive. Import your preferred year and week start, plus the Library files you want. See README.md for USB import and hardware testing."
+        env:
+          GH_TOKEN: ${{ github.token }}
