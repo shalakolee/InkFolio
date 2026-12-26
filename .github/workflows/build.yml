@@ -24,8 +24,8 @@ jobs:
           mkdir -p dist/Studio
           cp -r templates *.py requirements.txt *.cmd dist/Studio/
           cp README.md dist/
-          cd dist
-          zip -qr ../InkFolio.zip .
+          (cd dist && zip -qr ../InkFolio.zip .)
+          python mobile_assets.py
       - uses: actions/upload-artifact@v4
         with:
           name: InkFolio
@@ -35,7 +35,9 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         with:
           name: release
-          path: InkFolio.zip
+          path: |
+            InkFolio.zip
+            mobile/*.pdf
   release:
     needs: build
     if: startsWith(github.ref, 'refs/tags/v')
@@ -46,6 +48,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: release
-      - run: gh release create "$GITHUB_REF_NAME" InkFolio.zip --repo "$GITHUB_REPOSITORY" --verify-tag --title "InkFolio $GITHUB_REF_NAME" --notes "Extract the archive for two unified 2027 editions, Studio, classic notebooks and sticker sheets. See README.md for setup, privacy and USB instructions."
+      - run: |
+          gh release create "$GITHUB_REF_NAME" InkFolio.zip mobile/*.pdf --repo "$GITHUB_REPOSITORY" --verify-tag --title "InkFolio $GITHUB_REF_NAME" --notes "On your phone, download [Monday](https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/InkFolio-2027-Monday.pdf) or [Sunday](https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/InkFolio-2027-Sunday.pdf) and import the PDF with the reMarkable app. The ZIP is optional for Studio and stickers."
         env:
           GH_TOKEN: ${{ github.token }}

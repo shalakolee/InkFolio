@@ -4,6 +4,16 @@ An independent, offline planner collection based on the publicly described [All-
 
 ## Version 2
 
+### Start from a phone or iPad
+
+Download a single planner directly. These links always point to the latest stable release.
+
+**[Monday start](https://github.com/shalakolee/InkFolio/releases/latest/download/InkFolio-2027-Monday.pdf)** · **[Sunday start](https://github.com/shalakolee/InkFolio/releases/latest/download/InkFolio-2027-Sunday.pdf)** · [All individual PDFs](https://github.com/shalakolee/InkFolio/releases/latest)
+
+Sign into the reMarkable app using the account paired with your tablet. On iPhone or iPad, open the downloaded PDF, tap Share and choose Import with reMarkable. On Android, open the reMarkable app, tap Import and select the PDF. Sync over Wi-Fi and open My files on the Paper Pro. See [reMarkable's import guide](https://support.remarkable.com/articles/Knowledge/Importing-and-exporting-files).
+
+The PDF works offline after import. To get a revised edition on mobile, download it again and keep your annotated copy. The imported file cannot check GitHub. Studio is optional for personalization, automatic updates and other desktop features. Native sticker notebooks use the separate USB import route.
+
 [Download InkFolio.zip](https://github.com/shalakolee/InkFolio/releases/latest). Extract it, then import **InkFolio 2027 Monday.pdf** or **InkFolio 2027 Sunday.pdf** for the unified planner. Tap the cover, then use Dashboard, Dates and the colored edge tabs. The other year folders hold the original individual books. Nothing on the tablet requires an account with InkFolio.
 
 ### Studio
