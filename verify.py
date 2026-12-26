@@ -12,7 +12,7 @@ def check(path):
         graph = []
         refs = {doc.page_xref(i): i for i in range(len(doc))}
         for page in doc:
-            assert page.rect == pdf.Rect(0, 0, 648, 864)
+            assert page.rect in (pdf.Rect(0, 0, 648, 864), pdf.Rect(0, 0, 864, 648))
             targets = []
 
             for ref, _, _ in page.annot_xrefs():
@@ -30,7 +30,7 @@ def check(path):
                 seen.add(i)
                 stack.extend(graph[i])
         assert len(seen) == len(doc), (path, len(seen), len(doc))
-        if path.parent.name != "Library":
+        if path.parent.name not in ("Library", "dist"):
             year, first = path.parent.name.split()
             year = int(year)
             book = path.stem.removesuffix(" " + path.parent.name)
@@ -71,6 +71,7 @@ if __name__ == "__main__":
     assert len(files) > 8
     for folder in {f.parent for f in files if f.parent.name != "Library"}:
         assert len(list(folder.glob("*.pdf"))) == 7
+    files += list(Path("dist").glob("InkFolio *.pdf"))
     totals = [check(path) for path in files]
     print(
         len(files),

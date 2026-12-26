@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>InkFolio Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#172f31;background:#f5f4ed;font:15px/1.5 "Segoe UI",sans-serif}header{display:flex;align-items:center;gap:30px;padding:16px 5%;background:#123e39;color:white;flex-wrap:wrap}b.logo{font:26px Georgia}b.logo:before{content:'▥';color:#f9c291;margin-right:10px}nav{display:flex;gap:8px}button,select,input,textarea{font:inherit;color:inherit;accent-color:#08635b}button{cursor:pointer;border:0;border-radius:7px;background:#dce9e4;padding:10px 17px;font-weight:600}button:hover{filter:brightness(.94)}header button{background:transparent;color:white}header .on{background:#316059}header small{margin-left:auto;color:#cde7dc}main{max-width:1250px;padding:34px 5%;margin:auto}h1,h2{font:42px/1.14 Georgia;margin:0 0 20px;letter-spacing:-1px}h2{font-size:25px}h3{margin:14px 0 8px}p{color:#496360}article{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}[hidden]{display:none!important}fieldset,details,.panel{border:1px solid #d5dcd5;padding:20px 22px;background:white;border-radius:12px;margin:0 0 16px;min-width:0}summary{font-weight:600;cursor:pointer}details[open] summary{margin-bottom:14px}label{font-size:13px;font-weight:600;display:block}input:not([type=checkbox]),select,textarea{width:100%;min-width:0;border:1px solid #bdcbc6;background:#fbfcfa;border-radius:6px;padding:9px;font-size:15px;font-weight:400;display:block;margin:5px 0 8px}input[type=checkbox]{width:16px;height:16px;vertical-align:middle;margin-right:8px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px}.main{background:#075952;color:white}.stage{position:sticky;top:18px;background:#dbe5df;border-radius:14px;padding:18px;text-align:center}.stage img{display:block;width:auto;max-width:99%;max-height:65vh;margin:10px auto 20px;box-shadow:0 9px 20px #14323326}.stage select{width:auto;margin:0 auto 18px;background:white}#message{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#182e2d;color:white;padding:13px 20px;border-radius:10px;z-index:3;max-width:90vw}#message:empty{display:none}.row{border-top:1px solid #ddd;padding:10px 0;display:flex;align-items:center;gap:10px;overflow-wrap:anywhere}.row span{flex:1}.row button{padding:6px 10px}.group{display:flex;gap:8px;flex-wrap:wrap}#files{max-height:260px;overflow:auto;line-height:2}#answer{white-space:pre-wrap;overflow-wrap:anywhere}.eyebrow{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:#9a4427;margin-bottom:10px}small{color:#496360}
+@media(max-width:800px){article{grid-template-columns:1fr}header{gap:10px}nav{order:3;width:100%;gap:2px}nav button{padding:7px 10px}.stage{position:static}.fields{gap:5px}main{padding:20px 4%}h1{font-size:34px}}
+</style></head><body>
+<header><b class="logo">InkFolio</b><nav><button class="on">Studio</button><button>Organizer</button><button>Notes</button><button>Sync</button></nav><small id="version">Local studio</small></header>
+<main><div id="message" role="status"></div>
+<article><form id="cfg"><div class="eyebrow">01 &nbsp; / &nbsp; Planner studio</div><h1>Make it yours.</h1>
+<fieldset><h2>Your edition</h2><div class="fields">
+<label>Cover name<input name="owner" placeholder="Field notes" maxlength="50"></label>
+<label>Brand<input name="brand" maxlength="40" required></label>
+<label>First day<input type="date" name="start" required></label><label>Last day<input type="date" name="end" required></label>
+{% for name,title,opts in [('week','Week starts',['Monday','Sunday']),('holidays','Public holidays',['','US','CA','GB','AU','NZ','DE','FR','IN','ES','IT','JP','BR','MX','NL']),('theme','Palette',['Coastal','Minimal','Colorful']),('cover','Illustration',['Peaks','Orbit']),('orientation','Layout',['Portrait','Landscape']),('hand','Tab edge',['Right','Left'])] %}
+<label>{{title}}<select name="{{name}}">{% for opt in opts %}<option value="{{opt}}">{{opt or 'None'}}</option>{% endfor %}</select></label>{% endfor %}
+</div></fieldset>
+<fieldset><h2>Planner sections</h2><div class="fields">{% for mod in modules %}<label><input type="checkbox" name="modules" value="{{mod}}">{{mod}}</label>{% endfor %}</div></fieldset>
+<details><summary>Writing space and schedule</summary><div class="fields">
+<label>Heading font<select name="font"><option>Serif</option><option>Sans</option><option>Mono</option></select></label>
+<label>Custom accent<input name="accent" placeholder="#075952" pattern="#[a-fA-F0-9]{6}"></label>
+{% for name,title,lo,hi in [('opens','Start hour',0,23),('closes','End hour',1,24),('spacing','Rule spacing (pt)',24,48),('meetings','Meetings per day',1,6),('copies','Copies per worksheet',1,12)] %}<label>{{title}}<input type="number" min="{{lo}}" max="{{hi}}" name="{{name}}" required></label>{% endfor %}
+</div></details>
+<details><summary>Custom notebooks</summary><p>One page title per line, up to 12 in each section.</p><label>Personal<textarea name="personal"></textarea></label><label>Business<textarea name="business"></textarea></label></details>
+<button>Save settings</button></form>
+<div class="stage"><select aria-label="Preview page" id="page"><option value="0">Cover</option><option value="1">Dashboard</option><option value="8">First daily page</option></select><img alt="PDF preview" id="preview"><button class="main" id="download">Build & download PDF ↓</button><p>Preview uses the first day only. The download includes your full date range.</p></div>
+</article>
+<article hidden><div class="panel"><h2>Task list</h2><p>Open tasks roll forward daily. Complete a recurring task to schedule its next occurrence.</p><form id="task"><label>Task<input name="title" maxlength="150" required></label><div class="fields"><label>Due<input name="date" type="date" required></label><label>Time<input name="time" type="time" value="09:00" required></label></div><label>Repeat<select name="repeat"><option>Once</option><option>Daily</option><option>Weekly</option></select></label><button class="main">Add task</button></form><div id="tasks"></div></div>
+<div class="panel"><h2>Balance &nbsp; <span id="balance"></span></h2><p>Enter positive income and negative spending. Dated transactions appear alongside tasks in every new export.</p><form id="entry"><label>Description<input name="title" required></label><div class="fields"><label>Date<input name="date" type="date" required></label><label>Amount<input name="amount" type="number" step=".01" required></label></div><button class="main">Add transaction</button></form><div id="ledger"></div></div></article>
+<article hidden><form class="panel" id="notes"><h2>Read a handwritten page</h2><p>Export your annotated PDF from reMarkable or choose an image. Install Ollama and run <code>ollama pull gemma3:4b</code> first. The selected page goes to your local model.</p><label>PDF or image<input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg" required></label><label>Page<input name="page" type="number" min="1" value="1"></label><label>Local vision model<input name="model" value="gemma3:4b"></label><button class="main">Transcribe & summarize</button></form>
+<div class="panel"><h2>Meeting notes</h2><p>Check the transcription against your handwriting before relying on it.</p><div id="answer"></div></div></article>
+<article hidden><div><form id="connect"><fieldset><h2>Calendars and reminders</h2><p id="feeds"></p><p>Use a private Google or published Outlook ICS address. URLs are saved locally in plain text. Leave blank to keep or enter a dash to disconnect.</p><label>Google Calendar<input type="password" name="Google" autocomplete="off"></label><label>Outlook<input type="password" name="Outlook" autocomplete="off"></label><label>ntfy.sh topic<input type="password" name="topic" autocomplete="off"></label><small>Subscribe on your phone to the same random 24–64 character topic. Due alerts contain no task details. Anyone with the topic can subscribe.</small></fieldset>
+<fieldset><h2>Paper Pro over USB</h2><p>Enable the tablet's USB web interface. Checked PDFs are sent as new, versioned copies to the connected tablet. Existing handwriting stays in older copies.</p><label><input type="checkbox" id="backup">Back up notebooks named InkFolio…</label><h3>Send these editions</h3><div id="files"></div></fieldset><button class="main">Save & sync</button></form></div>
+<div><div class="panel"><h2>Sync status</h2><div id="status"></div><p>While Studio runs, releases are checked hourly and calendars every 30 minutes. USB retries every five minutes.</p><button id="sync">Check now</button></div>
+<form class="panel" id="ics"><h2>Import an ICS file</h2><p>Imports events in your saved date range. A new file replaces the last file import.</p><input name="file" type="file" accept=".ics" required><div class="group"><button>Import</button><button id="clear" type="button">Clear file events</button></div></form></div></article>
+</main>
+<script>
+const el=id=>document.getElementById(id),cfg=el('cfg'),fields=f=>Object.fromEntries(new FormData(f)),all=q=>[...document.querySelectorAll(q)]
+let timer,previewURL,serial=0
+function msg(s){clearTimeout(timer);el('message').textContent=s;timer=setTimeout(()=>el('message').textContent='',6000)}
+async function call(path,data){
+let f=data instanceof FormData
+let r=await fetch(path,data===undefined?{}:{method:'POST',headers:{'X-InkFolio':'Studio',...f?{}:{'Content-Type':'application/json'}},body:f?data:JSON.stringify(data)})
+if(!r.ok)throw Error((await r.json().catch(()=>({}))).error||'Request failed. Check the file and settings.')
+return r.headers.get('content-type').includes('json')?r.json():r.blob()}
+window.onunhandledrejection=e=>msg(e.reason.message)
+function settings(){return {...fields(cfg),modules:new FormData(cfg).getAll('modules')}}
+async function preview(){
+let n=++serial
+if(!cfg.checkValidity())return
+let b=await call('/preview',{...settings(),page:el('page').value})
+if(n!=serial)return
+if(previewURL)URL.revokeObjectURL(previewURL)
+el('preview').src=previewURL=URL.createObjectURL(b)}
+function render(s){
+el('version').textContent='Studio '+s.appVersion+'   /   Files '+s.version
+el('balance').textContent=s.balance
+el('feeds').textContent=(s.feeds.join(', ')||'No linked calendars')+' · '+s.events+' events · Alerts '+(s.reminders?'on':'off')
+el('status').replaceChildren()
+for(let [k,v] of Object.entries(s.status)){let p=document.createElement('p');p.textContent=k+'   /   '+v;el('status').append(p)}
+for(let k of ['tasks','ledger']){
+el(k).replaceChildren()
+for(let t of s[k]){
+let row=document.createElement('div');row.className='row'
+let text=document.createElement('span');text.textContent=t.title+' · '+t.date+' · '+(t.amount||t.time+' '+t.repeat)
+row.append(text)
+for(let action of k=='tasks'?['done','remove']:['remove']){
+let b=document.createElement('button');b.textContent=action=='remove'?'Remove':t.done?'Reopen':'Done'
+b.onclick=()=>{if(action!='remove'||confirm('Remove this entry?'))act(action,{id:t.id})};row.append(b)}
+el(k).append(row)}}
+el('backup').checked=s.backup;el('files').replaceChildren()
+for(let file of s.files){let label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.value=file;input.checked=s.usb.includes(file);label.append(input,file);el('files').append(label)}}
+async function act(name,data={}){render(await call('/action/'+name,data))}
+all('nav button').forEach((b,i)=>b.onclick=()=>{all('article').forEach((a,j)=>a.hidden=i!=j);all('nav button').forEach(n=>n.classList.toggle('on',b==n))})
+async function save(){await act('settings',settings());msg('Settings saved')}
+cfg.onsubmit=e=>{e.preventDefault();save()}
+cfg.onchange=el('page').onchange=preview
+el('download').onclick=async function(){
+if(!cfg.reportValidity())return
+this.disabled=true;this.textContent='Building planner…'
+try{await save();let b=await call('/planner',{});let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='InkFolio '+cfg.elements.start.value+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}finally{this.disabled=false;this.textContent='Build & download PDF ↓'}}
+for(let id of ['task','entry']){
+let f=el(id),now=new Date();f.elements.date.value=new Date(+now-now.getTimezoneOffset()*60000).toISOString().slice(0,10)
+f.onsubmit=async e=>{e.preventDefault();await act(id,fields(f));f.elements.title.value=''}}
+el('connect').onsubmit=async e=>{e.preventDefault();let f=e.target;await act('connect',{...fields(f),backup:el('backup').checked,usb:all('#files input:checked').map(c=>c.value)});all('#connect input[type=password]').forEach(i=>i.value='');el('sync').click()}
+el('sync').onclick=async function(){this.disabled=true;msg('Checking for updates…');try{await act('sync');msg('Sync check finished')}finally{this.disabled=false}}
+el('clear').onclick=()=>act('clear')
+el('ics').onsubmit=async e=>{e.preventDefault();render(await call('/import',new FormData(e.target)));msg('Calendar imported')}
+el('notes').onsubmit=async e=>{e.preventDefault();el('answer').textContent='Reading page…';try{el('answer').textContent=(await call('/notes',new FormData(e.target))).text}catch(error){el('answer').textContent=error.message}}
+call('/state').then(s=>{render(s);for(let [k,v] of Object.entries(s.settings)){if(k=='modules')all('[name=modules]').forEach(c=>c.checked=v.includes(c.value));else cfg.elements[k].value=v}preview()})
+</script></body></html>
+

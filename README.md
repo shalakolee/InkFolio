@@ -2,7 +2,33 @@
 
 An independent, offline planner collection based on the publicly described [All-in-One workflows](https://rmkly.com/products/all-in-one-bundle). Original stationery and pen paths. No developer mode, background service or tablet modifications.
 
-## Get started
+## Version 2
+
+[Download InkFolio.zip](https://github.com/shalakolee/InkFolio/releases/latest). Extract it, then import **InkFolio 2027 Monday.pdf** or **InkFolio 2027 Sunday.pdf** for the unified planner. Tap the cover, then use Dashboard, Dates and the colored edge tabs. The other year folders hold the original individual books. Nothing on the tablet requires an account with InkFolio.
+
+### Studio
+
+On Windows with Python 3.12 or newer and the Python launcher, open **Studio / Start Studio.cmd**. The first launch installs packages into a local virtual environment. Leave the console open for scheduled checks. From source on other systems, install requirements in a virtual environment, ensure curl is on PATH and run `python launch.py`. Open http://127.0.0.1:8765 on that computer. Closing the server stops scheduled checks.
+
+* **Studio** offers two illustrated covers, names and branding, heading fonts, three palettes, a custom accent, right or left tabs, landscape or portrait, writing space, working hours, Sunday or Monday start, national holidays, up to six daily meetings and a date range up to two years. Pick the sections you need and add your own personal and business worksheets. Preview uses a one-day sample. Download creates a full new document.
+* **Work** includes goals, Kanban, recurring work, a priority matrix, focus sessions, clients, decisions, mind maps, Cornell notes, projects, meetings and reflections. **Home** covers the family calendar, chores, children, home and vehicle care, trips, gifts, pets and meals. **Health** includes symptoms and medications, mood, sleep, workouts, measurements, habits and reading. **Money** covers income, expenses, bills, debt and savings. These are handwriting worksheets. The desktop organizer performs calculations and automation.
+* **Organizer** maintains shared dated entries. Open tasks roll forward to the local date. Completing a daily or weekly task reschedules it. Signed transactions update the balance. Choose a planner range containing the entries and use the Agenda button on that day. Shared entries appear in newly generated Studio editions. Existing PDFs and handwritten checkmarks never change automatically.
+* **Sync** accepts a [Google private iCal address](https://support.google.com/calendar/answer/37648), [Outlook published ICS link](https://support.microsoft.com/en-us/outlook/share-your-calendar-in-outlook-com?ad=us&ui=en-us&appver=owa) or a local ICS file. Feeds are read-only and refreshed every 30 minutes. Use Check now after changing dates. Reimport static files after date changes. Export again to include new events. Publishing calendar links can disclose details to anyone with the link. Prefer file import when privacy matters.
+* **Notes** processes one selected PDF or image page with a locally installed [Ollama vision model](https://docs.ollama.com/capabilities/vision). Start Ollama and install a local model such as `ollama pull gemma3:4b`. Check the result manually. Nothing from a transcription is applied automatically.
+* Optional reminders send a generic task alert through [ntfy.sh](https://docs.ntfy.sh/publish/) when due. Subscribe on your phone and enter the same hard-to-guess topic in Sync. Anyone knowing the topic can read and publish notifications. No task names are included.
+
+### Updates and backups
+
+While running, Studio checks the public repository hourly and validates the stable release ZIP against GitHub's SHA-256 asset digest. New documents go in `%LOCALAPPDATA%\InkFolio\vX.Y.Z` on Windows or `~/.local/share/InkFolio` elsewhere. Use Check now to refresh immediately. The launcher verifies a newer cached Studio against GitHub again on the next start and runs compatible versions in a temporary directory. This trusts the repository publisher and GitHub. Offline or after dependency changes the bundled version runs. For changed requirements open the newly downloaded ZIP separately. To run only the bundled code use `python studio.py`.
+
+In Sync, select PDFs and save to enable automatic USB delivery every five minutes while connected. Each selected title is sent once per release as a separate copy using the [USB web interface](https://remarkable.guide/tech/usb-web-interface.html). Use only with your own tablet. Selections are not bound to a device identity. Handwriting remains in previous editions. Custom exports are private downloads, separate from release updates.
+
+Optional backups save native .rmdoc snapshots of tablet documents whose names start with InkFolio. Rename classic books with that prefix to include them. Look under Backups in the data directory. Each ID folder contains a title and snapshots keyed by tablet version or modification metadata. Restore by importing a copy via USB. Verify backups on your own device before relying on them. No older versions are pruned.
+
+Data, calendar URLs, topic names, financial entries and backups are stored in plain files under the local user profile. Keep this directory private. No configured account, task data or personal PDF goes into builds. This local service is intended for a single user. It is not a hosted multiuser service.
+
+### Classic books
+
 
 1. Download [the latest release](https://github.com/shalakolee/InkFolio/releases/latest) and extract it on your computer.
 2. Pick one year folder and your preferred first weekday. Start with **Ultimate**. Add the journals and Meals from that folder and any undated books from **Library**. Import individual files, not the ZIP. Each PDF keeps its own handwriting. The standalone planners do not mirror entries from Ultimate.
@@ -42,10 +68,14 @@ Use Python 3.12 in a fresh virtual environment and a clean output directory.
 
 ```sh
 python -m pip install -r requirements.txt
+python -m unittest -v
 python build.py
+python folio.py
 python verify.py
 ```
 
-For a single edition use `python build.py --years 2029 --week Sunday`. Outputs are in dist. GitHub Actions builds on pushes, pull requests and manual runs. Push a new v-prefixed version tag to publish a verified archive. Back up marked-up documents before importing new editions. Builds do not migrate handwriting.
+For a single edition use `python -m unittest -v
+python build.py
+python folio.py --years 2029 --week Sunday`. Outputs are in dist. GitHub Actions builds on pushes, pull requests and manual runs. Push a new v-prefixed version tag to publish a verified archive. Back up marked-up documents before importing new editions. Builds do not migrate handwriting.
 
 The verifier follows PDF object references, checks hit boxes and reachability, and checks dates against the day, month and week navigation. The sticker generator reads the serialized pen strokes back through rmscene. Physical tablet verification is pending. On device, check a six-row month, February 29, 2028, adjacent meetings, annotation persistence after closing, and a lasso transfer between notebooks. The public product descriptions establish the scope. No purchased originals were available for a page-by-page comparison.

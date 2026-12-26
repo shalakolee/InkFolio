@@ -16,9 +16,13 @@ jobs:
           python-version: '3.12'
           cache: pip
       - run: python -m pip install -r requirements.txt
+      - run: python -m unittest -v
       - run: python build.py
+      - run: python folio.py
       - run: python verify.py
       - run: |
+          mkdir -p dist/Studio
+          cp -r templates *.py requirements.txt *.cmd dist/Studio/
           cp README.md dist/
           cd dist
           zip -qr ../InkFolio.zip .
@@ -42,6 +46,6 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: release
-      - run: gh release create "$GITHUB_REF_NAME" InkFolio.zip --repo "$GITHUB_REPOSITORY" --verify-tag --title "InkFolio $GITHUB_REF_NAME" --notes "Extract the archive. Import your preferred year and week start, plus the Library files you want. See README.md for USB import and hardware testing."
+      - run: gh release create "$GITHUB_REF_NAME" InkFolio.zip --repo "$GITHUB_REPOSITORY" --verify-tag --title "InkFolio $GITHUB_REF_NAME" --notes "Extract the archive for two unified 2027 editions, Studio, classic notebooks and sticker sheets. See README.md for setup, privacy and USB instructions."
         env:
           GH_TOKEN: ${{ github.token }}
