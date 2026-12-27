@@ -6,7 +6,7 @@ from calendar import Calendar
 from math import cos, sin, pi
 import re
 import holidays
-from paper import worksheet
+from paper import worksheet, COLORS, GUTTER, tint, date_fill
 from reportlab import rl_config
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.pdfbase.pdfmetrics import stringWidth
@@ -167,7 +167,7 @@ DEFAULTS = dict(
     week="Monday",
     owner="",
     brand="InkFolio",
-    theme="Coastal",
+    theme="Paper Pro Color",
     accent="",
     font="Serif",
     hand="Right",
@@ -185,7 +185,7 @@ DEFAULTS = dict(
 )
 INK = "#142834"
 PALE = "#E8EFED"
-RULE = "#A4B2B5"
+RULE = "#778695"
 WHITE = "#FFFFFF"
 
 
@@ -226,7 +226,12 @@ def build(values, agenda=None):
     theme = cfg["theme"]
     accent = (
         cfg["accent"]
-        or {"Coastal": "#075952", "Minimal": "#222D31", "Colorful": "#303C86"}[theme]
+        or {
+            "Paper Pro Color": COLORS["Desk"],
+            "Coastal": "#075952",
+            "Minimal": "#222D31",
+            "Colorful": "#303C86",
+        }[theme]
     )
     if not re.fullmatch(r"#[0-9a-fA-F]{6}", accent):
         raise ValueError("Use a hex accent color")
@@ -242,7 +247,12 @@ def build(values, agenda=None):
             else WHITE
         )
 
-    highlight = {"Minimal": INK, "Colorful": "#963750", "Coastal": "#974120"}[theme]
+    highlight = {
+        "Paper Pro Color": "#A90036",
+        "Minimal": INK,
+        "Colorful": "#963750",
+        "Coastal": "#974120",
+    }[theme]
     heading = {
         "Serif": "Times-Roman",
         "Sans": "Helvetica-Bold",
@@ -250,8 +260,14 @@ def build(values, agenda=None):
     }[cfg["font"]]
     w, h = (864, 648) if cfg["orientation"] == "Landscape" else (648, 864)
     left = cfg["hand"] == "Left"
-    x = 66 if left else 34
-    width = w - 100
+    color_mode = theme == "Paper Pro Color"
+    base = accent
+    x = GUTTER + (54 if left else 0)
+    width = w - 2 * GUTTER - 54
+
+    def shade(d):
+        return date_fill(d, festival) if color_mode else None
+
     first = 6 if cfg["week"] == "Sunday" else 0
     cal = Calendar(first)
     days = [begin + i * DAY for i in range((end - begin).days + 1)]
@@ -276,13 +292,13 @@ def build(values, agenda=None):
     def rect(a, b, u, v, color=None, edge=None):
         if edge:
             c.setStrokeColor(edge)
-            c.setLineWidth(0.7)
+            c.setLineWidth(1.05)
         if color:
             c.setFillColor(color)
         c.rect(a, h - b - v, u, v, stroke=bool(edge), fill=bool(color))
 
     def line(a, b, r, s, color=RULE):
-        c.setLineWidth(0.65)
+        c.setLineWidth(1.05)
         c.setStrokeColor(color)
         c.line(a, h - b, r, h - s)
 
@@ -299,13 +315,42 @@ def build(values, agenda=None):
         c.setFont(font, size)
         (c.drawCentredString if center else c.drawString)(a, h - b, s)
 
+    def caption(a, baseline, text, size, color, limit, center=False):
+        # Break at a word boundary before shrinking small tabs or reference text.
+        text = str(text)
+
+        def measure(t):
+            return stringWidth(t, "Helvetica-Bold", 1)
+
+        if " " in text and measure(text) * min(size, 11) > limit:
+            choices = [
+                (text[:i], text[i + 1 :]) for i, ch in enumerate(text) if ch == " "
+            ]
+            parts = min(choices, key=lambda pair: max(map(measure, pair)))
+            for j, t in enumerate(parts):
+                label(
+                    a,
+                    baseline - 7 + j * 13,
+                    t,
+                    min(size, 11),
+                    color,
+                    limit,
+                    center=center,
+                )
+        else:
+            label(a, baseline, text, size, color, limit, center=center)
+
     def hit(dest, a, b, u, v):
         if dest is not None:
             c.linkRect("", str(dest), (a, h - b - v, a + u, h - b), thickness=0)
 
     def button(a, b, u, v, title, dest, color=PALE):
+        if color_mode and color == PALE:
+            color = tint(accent, 21)
         rect(a, b, u - 2, v, color)
-        label(a + u / 2, b + v / 2 + 4, title, 13, contrast(color), u - 9, center=True)
+        caption(
+            a + u / 2, b + v / 2 + 4, title, 13, contrast(color), u - 5, center=True
+        )
         hit(dest, a, b, u - 2, v)
 
     def tabs(items, y, active=None):
@@ -316,6 +361,9 @@ def build(values, agenda=None):
             )
 
     def page(key, title, section="Desk", prev=None, nxt=None, sub=""):
+        nonlocal accent
+        if color_mode:
+            accent = base if section == "Desk" else COLORS[section]
         if index:
             c.showPage()
         index.append(key)
@@ -324,14 +372,17 @@ def build(values, agenda=None):
             return
         if key in ["desk", "calendar"] + list(groups):
             c.addOutlineEntry(title, str(key))
-        label(
-            x,
-            36,
-            cfg["brand"].upper() + "    /    " + section.upper(),
-            12,
-            highlight,
-            width - 210,
-        )
+        crumb = cfg["brand"].upper() + "    /    " + section.upper()
+        daily = isinstance(key, tuple) and isinstance(key[0], date) and key[1] in kinds
+        if daily and sub:
+            crumb = sub
+            sub = ""
+        if color_mode:
+            tone = COLORS["Emergency"] if daily and key[0] in festival else accent
+            rect(x, 12, width - 202, 36, tone)
+            label(x + 9, 35, crumb, 12, contrast(tone), width - 220)
+        else:
+            label(x, 36, crumb, 12, highlight, width - 210)
         hit("desk", x, 9, width - 215, 37)
         if prev:
             button(x + width - 198, 12, 46, 36, "<", prev)
@@ -353,7 +404,10 @@ def build(values, agenda=None):
             ),
             heading,
         )
-        line(x, 101, x + width, 101, INK)
+        if color_mode:
+            rect(x, 100, width, 4, accent)
+        else:
+            line(x, 101, x + width, 101, INK)
         rail = [("Desk", "desk"), ("Dates", "calendar")] + [(k, k) for k in groups]
         d = min(90, (h - 52) / len(rail))
         for i, (name, target) in enumerate(rail):
@@ -362,11 +416,20 @@ def build(values, agenda=None):
                 if theme != "Colorful"
                 else [accent, "#8C3F24", "#006158", "#71395B"][i % 4]
             )
-            a = 9 if left else w - 53
+            if color_mode:
+                color = base if name == "Desk" else COLORS[name]
+            a = GUTTER if left else w - GUTTER - 43
             b = 24 + i * d
-            rect(a, b, 43, d - 3, color if name == section else PALE)
+            background = (
+                color if name == section else (tint(color, 39) if color_mode else PALE)
+            )
+            rect(a, b, 43, d - 3, background)
+            if color_mode:
+                rect(a if left else a + 36, b, 7, d - 3, color)
+                if name == section:
+                    rect(a + 4 if left else a + 30, b + 5, 8, 4, contrast(color))
             c.saveState()
-            c.translate(a + 21, h - b - d / 2)
+            c.translate(a + (24 if left else 19), h - b - d / 2)
             c.rotate(90)
             c.setFillColor(contrast(color) if name == section else INK)
             c.setFont(
@@ -380,7 +443,9 @@ def build(values, agenda=None):
         label(x + width - 40, h - 18, str(len(index)), 11)
 
     def sheet(name, top=163, bottom=None):
-        worksheet(c, name, x, top, width, bottom or h - 52, accent, spacing, first)
+        worksheet(
+            c, name, x, top, width, bottom or h - 52, accent, spacing, first, color_mode
+        )
 
     def table(spec, top=163, a=x, u=width, bottom=h - 43):
         if isinstance(spec, str):
@@ -391,7 +456,17 @@ def build(values, agenda=None):
             size = 26 + weight * free / weights
             labels = title.lstrip("+").split("|")
             col = u / len(labels)
-            rect(a, top, u, 26, PALE)
+            rect(
+                a,
+                top,
+                u,
+                26,
+                (
+                    tint(COLORS["Health"] if title == "+Top three" else accent, 27)
+                    if color_mode
+                    else PALE
+                ),
+            )
             for j, s in enumerate(labels):
                 label(a + col * j + 5, top + 18, s.strip().upper(), 11, INK, col - 8)
                 if j:
@@ -420,18 +495,75 @@ def build(values, agenda=None):
         for i, (name, key) in enumerate(items):
             a = x + i % cols * step
             b = top + i // cols * dy
-            line(a, b + dy - 6, a + step - 14, b + dy - 6)
-            label(a, b + dy * 0.57, f"{i+1:02}", 11, highlight)
-            label(a + 29, b + dy * 0.57, name, 16, INK, step - 48)
+            if color_mode and dy >= 42:
+                palette = [
+                    "Work",
+                    "Desk",
+                    "Money",
+                    "Dates",
+                    "Emergency",
+                    "Library",
+                    "Home",
+                ]
+                group = key if isinstance(key, str) else key[0]
+                if group in COLORS and (isinstance(key, str) or index[-1] != group):
+                    tone = COLORS[group]
+                else:
+                    tone = COLORS[palette[(i // cols) % len(palette)]]
+                tile = step - 7
+                high = dy - 7
+                rect(a, b, tile, high, tint(tone, 18))
+                if high >= 63:
+                    rect(a, b, tile, 4, tone)
+                    rect(a + 9, b + 12, 31, 22, tone)
+                    label(
+                        a + 24, b + 27, f"{i+1:02}", 12, contrast(tone), 26, center=True
+                    )
+                    caption(a + 9, b + high - 15, name, 16, INK, tile - 16)
+                else:
+                    rect(a, b, 29, high, tone)
+                    label(
+                        a + 14,
+                        b + high / 2 + 4,
+                        f"{i+1:02}",
+                        11,
+                        contrast(tone),
+                        25,
+                        center=True,
+                    )
+                    caption(a + 36, b + high / 2 + 5, name, 15, INK, tile - 40)
+            else:
+                line(a, b + dy - 6, a + step - 10, b + dy - 6)
+                label(a, b + dy * 0.57, f"{i+1:02}", 11, highlight)
+                label(a + 26, b + dy * 0.57, name, 16, INK, step - 36)
             hit(key, a, b, step - 5, dy - 5)
 
     page("cover", "")
     rect(0, 0, w, h, accent)
     fg = contrast(accent)
-    label(44, 72, cfg["brand"].upper(), 17, fg, w - 88)
-    label(44, 153, cfg["owner"] or "Field notes", 50, fg, w - 88, heading)
+    label(GUTTER, 72, cfg["brand"].upper(), 17, fg, w - 2 * GUTTER)
+    if color_mode:
+        for i, t in enumerate(list(COLORS.values())[1:9]):
+            rect(GUTTER + i * (w - 2 * GUTTER) / 8, 90, (w - 2 * GUTTER) / 8, 11, t)
+        label(GUTTER, 232, "PAPER PRO   /   COLOR EDITION", 15, fg, w - 2 * GUTTER)
+    label(
+        GUTTER,
+        153,
+        cfg["owner"] or ("Planner" if color_mode else "Field notes"),
+        50,
+        fg,
+        w - 2 * GUTTER,
+        heading,
+    )
     display_end = date.fromisoformat(cfg.get("preview_end", cfg["end"]))
-    label(44, 194, f"{begin:%d %b %Y}   /   {display_end:%d %b %Y}", 15, fg, w - 90)
+    label(
+        GUTTER,
+        194,
+        f"{begin:%d %b %Y}   /   {display_end:%d %b %Y}",
+        15,
+        fg,
+        w - 2 * GUTTER,
+    )
     c.setStrokeColor(fg)
     for i in range(24):
         y = h * 0.55 + i * 7
@@ -452,8 +584,8 @@ def build(values, agenda=None):
                 w * 0.76, h - y + 140, w * 0.84, h - y + 35, w, h - y + 94 - i * 2
             )
             c.drawPath(path)
-    button(42, h - 95, w - 84, 53, "Open dashboard   >", "desk", fg)
-    hit("desk", 0, 0, w, h - 100)
+    button(GUTTER, h - 95, w - 2 * GUTTER, 53, "Open dashboard   >", "desk", fg)
+    hit("desk", GUTTER, 0, w - 2 * GUTTER, h - 100)
     page("desk", "Dashboard", sub=f"{begin}   /   {display_end}")
     tabs(
         [
@@ -505,6 +637,8 @@ def build(values, agenda=None):
                 for col, d in enumerate(dates):
                     if d.month == m.month and begin <= d <= end:
                         y = b + 27 + (r + 1) * row
+                        if shade(d):
+                            rect(a + cell * col, y, cell - 1, row - 1, shade(d))
                         label(
                             a + (col + 0.5) * cell,
                             y + row * 0.73,
@@ -563,14 +697,20 @@ def build(values, agenda=None):
         dy = (h - (348 if "Meals" in kinds else 228)) / len(rows)
         dx = (width - 42) / 7
         for j, d in enumerate(rows[0]):
-            label(x + 49 + j * dx, 174, d.strftime("%a"), 12, highlight)
+            label(
+                x + 49 + j * dx,
+                174,
+                d.strftime("%a"),
+                12,
+                COLORS["Desk"] if color_mode and d.weekday() >= 5 else INK,
+            )
         for r, row in enumerate(rows):
             y = 187 + r * dy
             if row[0] in weeks:
                 button(x, y, 41, dy - 2, "W" + str(weeks.index(row[0]) + 1), row[0])
             for j, d in enumerate(row):
                 a = x + 42 + j * dx
-                rect(a, y, dx, dy, edge=RULE)
+                rect(a, y, dx, dy, shade(d), edge=RULE)
                 if begin <= d <= end:
                     label(
                         a + 6,
@@ -743,7 +883,15 @@ def build(values, agenda=None):
             if begin <= d <= end:
                 dy = (h - 208) / 7
                 b = 163 + j * dy
-                button(x, b, 105, dy - 4, d.strftime("%a %d"), (d, kinds[0]))
+                button(
+                    x,
+                    b,
+                    105,
+                    dy - 4,
+                    d.strftime("%a %d"),
+                    (d, kinds[0]),
+                    shade(d) or PALE,
+                )
                 label(
                     x + 115,
                     b + 19,
@@ -857,7 +1005,7 @@ def build(values, agenda=None):
                     bottom=h - 46,
                 )
                 a = x + half + 16
-                rect(a, 200, half, 23, PALE)
+                rect(a, 200, half, 23, tint(COLORS["Desk"], 25) if color_mode else PALE)
                 label(a + 6, 216, "TIME BLOCKS", 11)
                 step = (h - 280) / (closes - opens)
                 for j in range(closes - opens):
@@ -956,10 +1104,10 @@ def build(values, agenda=None):
                 if g in {"Home", "Emergency"} and s in REFERENCES:
                     lines = REFERENCES[s]
                     for j, (head, desc) in enumerate(lines):
-                        y = 210 + j * (h - 240) / len(lines)
-                        label(x, y, head, 12, highlight, width * 0.24)
-                        label(x + width * 0.25, y, desc, 12, INK, width * 0.75)
-                        line(x, y + 10, x + width, y + 10)
+                        y = 219 + j * (h - 246) / len(lines)
+                        caption(x, y, head, 12, highlight, width * 0.24)
+                        caption(x + width * 0.25, y, desc, 12, INK, width * 0.75)
+                        line(x, y + 13, x + width, y + 13)
                 elif g == "Health" and s == "Year in pixels":
                     pixels(
                         x,
@@ -1016,11 +1164,11 @@ def build(values, agenda=None):
                     sheet(s, 225)
                 elif g == "Work" and s == "Mind map":
                     for j in range(8):
-                        a = w / 2 + width * 0.35 * cos(j * pi / 4)
+                        a = x + width / 2 + width * 0.35 * cos(j * pi / 4)
                         b = h / 2 + 50 + (h - 230) * 0.38 * sin(j * pi / 4)
-                        line(w / 2, h / 2 + 50, a, b)
+                        line(x + width / 2, h / 2 + 50, a, b)
                         rect(a - 60, b - 25, 120, 50, WHITE, INK)
-                    rect(w / 2 - 60, h / 2 + 25, 120, 50, PALE, INK)
+                    rect(x + width / 2 - 60, h / 2 + 25, 120, 50, PALE, INK)
                 else:
                     sheet(s if g in GROUPS else "Custom", 200)
     if "Health" in groups:
@@ -1091,7 +1239,15 @@ def build(values, agenda=None):
                         dy = (h - 202) / 7
                         y = 160 + j * dy
                         if begin <= d <= end:
-                            button(x, y, 78, dy - 4, d.strftime("%a %d"), (d, "Meals"))
+                            button(
+                                x,
+                                y,
+                                78,
+                                dy - 4,
+                                d.strftime("%a %d"),
+                                (d, "Meals"),
+                                shade(d) or PALE,
+                            )
                             for k, t in enumerate(
                                 ["Breakfast", "Lunch", "Dinner", "Prep"]
                             ):

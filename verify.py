@@ -5,6 +5,7 @@ from datetime import date
 from pathlib import Path
 import pymupdf as pdf
 import dated
+from paper import GUTTER
 
 
 def check(path):
@@ -13,14 +14,24 @@ def check(path):
         refs = {doc.page_xref(i): i for i in range(len(doc))}
         for page in doc:
             assert page.rect in (pdf.Rect(0, 0, 648, 864), pdf.Rect(0, 0, 864, 648))
+            safe = pdf.Rect(
+                GUTTER - 0.1, 0, page.rect.width - GUTTER + 0.1, page.rect.height
+            )
+            for kind, bounds in page.get_bboxlog():
+                if kind == "fill-text":
+                    assert bounds[0] >= safe.x0 - 2 and bounds[2] <= safe.x1 + 2, (
+                        path,
+                        page.number + 1,
+                        bounds,
+                    )
             targets = []
 
             for ref, _, _ in page.annot_xrefs():
                 dest = doc.xref_get_key(ref, "Dest")[1]
                 rect = doc.xref_get_key(ref, "Rect")[1]
-                assert page.rect.contains(
+                assert safe.contains(
                     pdf.Rect(list(map(float, rect.strip("[]").split())))
-                )
+                ), (path, page.number + 1, rect)
                 targets.append(refs[int(dest[1:].split()[0])])
             graph.append(targets)
         seen, stack = set(), [0]

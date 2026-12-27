@@ -12,7 +12,7 @@
 <label>Cover name<input name="owner" placeholder="Field notes" maxlength="50"></label>
 <label>Brand<input name="brand" maxlength="40" required></label>
 <label>First day<input type="date" name="start" required></label><label>Last day<input type="date" name="end" required></label>
-{% for name,title,opts in [('week','Week starts',['Monday','Sunday']),('holidays','Public holidays',['','US','CA','GB','AU','NZ','DE','FR','IN','ES','IT','JP','BR','MX','NL']),('theme','Palette',['Coastal','Minimal','Colorful']),('cover','Illustration',['Peaks','Orbit']),('orientation','Layout',['Portrait','Landscape']),('hand','Tab edge',['Right','Left'])] %}
+{% for name,title,opts in [('week','Week starts',['Monday','Sunday']),('holidays','Public holidays',['','US','CA','GB','AU','NZ','DE','FR','IN','ES','IT','JP','BR','MX','NL']),('theme','Palette',['Paper Pro Color','Coastal','Minimal','Colorful']),('cover','Illustration',['Peaks','Orbit']),('orientation','Layout',['Portrait','Landscape']),('hand','Tab edge',['Right','Left'])] %}
 <label>{{title}}<select name="{{name}}">{% for opt in opts %}<option value="{{opt}}">{{opt or 'None'}}</option>{% endfor %}</select></label>{% endfor %}
 </div></fieldset>
 <fieldset><h2>Planner sections</h2><div class="fields">{% for mod in modules %}<label><input type="checkbox" name="modules" value="{{mod}}">{{mod}}</label>{% endfor %}</div></fieldset>

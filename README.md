@@ -2,7 +2,17 @@
 
 An independent, offline planner collection based on the publicly described [All-in-One workflows](https://rmkly.com/products/all-in-one-bundle). Original stationery and pen paths. No developer mode, background service or tablet modifications.
 
-## Version 2.2
+## Version 2.3 · Paper Pro Color Edition
+
+[![Work and January, rendered from the 2027 Monday edition](docs/Color-preview.png)](docs/Color-tour.png)
+
+[Explore six pages](docs/Color-tour.png)
+
+All four unified 2027 downloads now use Paper Pro Color. Both sides of every planner page reserve 66 PDF points for the tablet toolbar at fit-to-page zoom. Left editions move the navigation tabs to the left. Color intensity varies with the display and lighting.
+
+Dashboard blue, calendar orange, Work purple, Home green, Health red, Money emerald, Emergency crimson, Productivity gold and Library blue identify the sections. Calendars mark weekends in blue and holidays in pink. Priority labels and progress marks remain usable without color. The standalone books also use wider margins, tinted headers and stronger rules.
+
+Existing annotations stay in the old file. Keep that copy. Import the new edition as a separate document. Studio users with saved preferences can choose **Paper Pro Color** under Palette.
 
 ### Start from a phone or iPad
 

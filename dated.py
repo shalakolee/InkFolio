@@ -103,7 +103,13 @@ def build(year, first, book):
     header("home", str(year), detail=calendar.day_name[first] + " start")
     for m in months:
         x, y = L + (m - 1) % 3 * 190, 120 + (m - 1) // 3 * 171
-        box(x, y, 172, 30, teal)
+        box(
+            x,
+            y,
+            172,
+            30,
+            [p.COLORS[t] for t in ("Desk", "Work", "Money", "Dates")][(m - 1) // 3],
+        )
         text(x + 9, y + 20, calendar.month_name[m], 14, bold, "white")
         text(x + 162, y + 20, f"{m:02}", 11, regular, "white", "end")
         link(month(m), x, y, 172, 30)
@@ -113,7 +119,10 @@ def build(year, first, book):
             for j, n in enumerate(row):
                 if n:
                     a, b = x + 14 + j * 24, y + 61 + i * 18
-                    text(a, b, n, 11, regular, ink, "mid")
+                    shade = p.date_fill(date(year, m, n), festivals)
+                    if shade:
+                        box(a - 11, b - 13, 22, 17, shade)
+                    text(a, b, n, 11, bold, ink, "mid")
                     link(day(date(year, m, n)), a - 12, b - 13, 24, 18)
 
     extras = {
@@ -150,7 +159,7 @@ def build(year, first, book):
             link(row[0], L, y, 32, 74)
             for j, d in enumerate(row):
                 x = 82 + j * 74
-                box(x, y, 74, 76, edge=rule)
+                box(x, y, 74, 76, p.date_fill(d, festivals), edge=rule)
                 if day(d):
                     text(
                         x + 6,
@@ -238,7 +247,7 @@ def build(year, first, book):
         for j in range(7):
             d, y = a + j * DAY, 169 + j * 88
             if day(d):
-                box(L, y, 83, 81, wash)
+                box(L, y, 83, 81, p.date_fill(d, festivals) or wash)
                 text(60, y + 23, d.strftime("%a").upper(), 12, bold, teal)
                 text(60, y + 57, d.day, 25)
                 link(day(d), L, y, 83, 81)

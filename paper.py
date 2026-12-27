@@ -4,9 +4,65 @@ from pathlib import Path
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.pdfbase.pdfmetrics import stringWidth
 
-ink, teal, rust, rule, wash = "#152932", "#005954", "#963A17", "#A9B5B7", "#E4EFEB"
+ink, teal, rust, rule, wash = "#152932", "#005954", "#963A17", "#778695", "#D7E7FA"
 bold, serif, regular = "Helvetica-Bold", "Times-Roman", "Helvetica"
 L, R, W, H = 48, 600, 552, 864
+
+
+# Paper Pro Color. Both edges stay free for the floating toolbars.
+GUTTER = 66
+COLORS = dict(
+    Desk="#1247C5",
+    Dates="#C84400",
+    Work="#6323B5",
+    Home="#358012",
+    Health="#CD252F",
+    Money="#007451",
+    Emergency="#A30039",
+    Productivity="#F5B900",
+    Library="#0064BA",
+    Personal="#A12070",
+    Business="#3545A0",
+)
+BOOKS = {
+    "Projects": "Work",
+    "Meeting Notes": "Work",
+    "Undated Meetings": "Work",
+    "Selfcare": "Health",
+    "Budget": "Money",
+    "Pets": "Home",
+    "Recipes": "Home",
+    "Meals": "Home",
+    "Emergency Binder": "Emergency",
+    "To-Do": "Productivity",
+    "Daily Journal": "Library",
+    "Gratitude": "Health",
+    "Ultimate": "Desk",
+}
+RAMP = ["#C32235", "#E56500", "#F5BE00", "#009065", "#0957C2"]
+
+
+def tint(color, percent=22):
+    return "#" + "".join(
+        f"{round(255+(int(color[i:i+2],16)-255)*percent/100):02X}" for i in (1, 3, 5)
+    )
+
+
+def on_color(color):
+    return (
+        ink
+        if sum(
+            int(color[i : i + 2], 16) * v for i, v in [(1, 0.30), (3, 0.59), (5, 0.11)]
+        )
+        > 148
+        else "#FFFFFF"
+    )
+
+
+def date_fill(d, holidays):
+    if d in holidays:
+        return "#FFBCC6"
+    return "#BCDFFF" if d.weekday() >= 5 else None
 
 
 def start(path):
@@ -32,7 +88,7 @@ def text(x, y, s, size=12, font=bold, color=ink, align="left", limit=552):
     )
 
 
-def line(x, y, a, b, color=rule, weight=0.65):
+def line(x, y, a, b, color=rule, weight=1.05):
     c.setStrokeColor(color)
     c.setLineWidth(weight)
     c.line(x, H - y, a, H - b)
@@ -42,7 +98,7 @@ def box(x, y, w, h, fill=None, edge=None):
     if fill:
         c.setFillColor(fill)
     if edge:
-        c.setLineWidth(0.8)
+        c.setLineWidth(1.05)
         c.setStrokeColor(edge)
     c.rect(x, H - y - h, w, h, stroke=bool(edge), fill=bool(fill))
 
@@ -57,14 +113,14 @@ def tabs(items, y=119, active=None, x=L, w=W):
     step = w / len(items)
     for i, (label, key) in enumerate(items):
         a = x + i * step
-        box(a, y, step - 2, 33, teal if key == active else wash)
+        box(a, y, step - 2, 33, c.hue if key == active else tint(c.hue, 25))
         text(
             a + step / 2 - 1,
             y + 21,
             label,
             11,
             bold,
-            "white" if key == active else ink,
+            on_color(c.hue) if key == active else ink,
             "mid",
             step - 7,
         )
@@ -85,13 +141,19 @@ def page(
     assert key not in keys, key
     if keys:
         c.showPage()
+    # Scale the stationery and relative link rectangles together on each page.
+    c.transform(0.92, 0, 0, 1, 26, 0)
+    topic = book.split("  /")[0]
+    c.hue = COLORS[BOOKS.get(topic, topic if topic in COLORS else "Dates")]
+    box(L, 11, W, 41, tint(c.hue, 26))
+    box(L, 53, W, 5, c.hue)
     keys.add(key)
     c.bookmarkPage(str(key))
     if len(keys) == 1 or str(key).startswith("m:"):
         c.addOutlineEntry(title, str(key))
     for i, h in enumerate([11, 17, 14]):
-        box(L + 6 * i, 40 - h, 4, h, rust if i == 2 else teal)
-    text(74, 39, "INKFOLIO    /    " + book.upper(), 11, bold, teal, limit=300)
+        box(L + 4 + 6 * i, 40 - h, 4, h, RAMP[i + 1])
+    text(74, 39, "INKFOLIO    /    " + book.upper(), 11, bold, ink, limit=300)
     link("home", L, 11, 320, 40)
     tabs([(home, "home")], 15, "home", 500, 102)
     line(L, 57, R, 57, ink, 1.1)
@@ -117,9 +179,9 @@ def field(title, y, height, x=L, w=W, rows=None):
     check = title.startswith("+")
     labels = title.lstrip("+").split("|")
     step = w / len(labels)
-    box(x, y, w, 25, wash)
+    box(x, y, w, 25, tint(c.hue, 28))
     for i, label in enumerate(labels):
-        text(x + i * step + 7, y + 17, label.upper(), 10.5, bold, teal, limit=step - 12)
+        text(x + i * step + 7, y + 17, label.upper(), 10.5, bold, ink, limit=step - 12)
         if i:
             line(x + i * step, y + 25, x + i * step, y + height)
     rows = rows or max(1, int((height - 25) / 30))
@@ -815,7 +877,9 @@ SHEETS["Pet profile"] = SHEETS["Profile"]
 SHEETS["Meeting"] = SHEETS["Meeting notebook"]
 
 
-def worksheet(canvas, name, x, y, width, bottom, accent=teal, spacing=32, first=0):
+def worksheet(
+    canvas, name, x, y, width, bottom, accent=teal, spacing=32, first=0, color=True
+):
     """Cache repeated vector stationery, keeping links on the actual page."""
     cache = canvas.__dict__.setdefault("_sheets", {})
     key = (name, x, y, width, bottom, accent, spacing, first)
@@ -827,7 +891,7 @@ def worksheet(canvas, name, x, y, width, bottom, accent=teal, spacing=32, first=
     canvas.beginForm(ident)
     height = canvas._pagesize[1]
     canvas.setStrokeColor(rule)
-    canvas.setLineWidth(0.6)
+    canvas.setLineWidth(1.05)
 
     def stroke(a, b, r, s):
         canvas.line(a, height - b, r, height - s)
@@ -849,8 +913,22 @@ def worksheet(canvas, name, x, y, width, bottom, accent=teal, spacing=32, first=
         head = 20 if height < 700 else 23
         band = h - head
         assert band > 10, (name, title, band)
-        fill(a, b, w, head, wash)
-        fill(a, b, 3, head, accent if idx == 0 else rust)
+        tone = accent
+        if color:
+            if name in ("Priority matrix", "Tasks") and title[:2].isdigit():
+                tone = {
+                    "01": RAMP[0],
+                    "02": RAMP[4],
+                    "03": RAMP[1],
+                    "04": "#645787",
+                    "05": RAMP[3],
+                }[title[:2]]
+            elif kind == "cards":
+                tone = [RAMP[1], RAMP[4], RAMP[3]][idx]
+            elif kind in ("goals", "track", "chart"):
+                tone = RAMP[3]
+        fill(a, b, w, head, tint(tone, 30) if color else wash)
+        fill(a, b, 4, head, tone)
         cols = title.split("|")
         mode, _, ratios = kind.partition(":")
         ratios = list(map(int, ratios)) if ratios else [1] * len(cols)
@@ -895,6 +973,14 @@ def worksheet(canvas, name, x, y, width, bottom, accent=teal, spacing=32, first=
                 else:
                     side = min(step - 3, band * 0.75, 17)
                     outline(px - side / 2, t + (band - side) / 2, side, side)
+                    if color:
+                        fill(
+                            px - side / 2,
+                            t + (band - side) / 2,
+                            side,
+                            3,
+                            RAMP[i * 5 // n],
+                        )
             return
         if mode == "goals":
             step = w * 0.68 / 20
@@ -904,6 +990,14 @@ def worksheet(canvas, name, x, y, width, bottom, accent=teal, spacing=32, first=
                 stroke(a + 18, cy + 6, a + w * 0.30, cy + 6)
                 for k in range(20):
                     side = min(step - 2, band / 8)
+                    if color:
+                        fill(
+                            a + w * 0.32 + k * step,
+                            cy - side / 2,
+                            side,
+                            3,
+                            RAMP[k // 4],
+                        )
                     outline(a + w * 0.32 + k * step, cy - side / 2, side, side)
             return
         if mode == "risk":
@@ -911,7 +1005,9 @@ def worksheet(canvas, name, x, y, width, bottom, accent=teal, spacing=32, first=
                 for j in range(3):
                     u = a + i * w / 3
                     v = t + j * band / 3
-                    if i > j:
+                    if color:
+                        fill(u, v, w / 3, band / 3, tint(RAMP[2 + j - i], 30))
+                    elif i > j:
                         fill(u, v, w / 3, band / 3, "#F7E5D8")
                     outline(u, v, w / 3, band / 3)
                     write(
@@ -981,4 +1077,4 @@ def worksheet(canvas, name, x, y, width, bottom, accent=teal, spacing=32, first=
 
 
 def activity(name, top=168, first=0):
-    worksheet(c, name, L, top, W, 787, first=first)
+    worksheet(c, name, L, top, W, 787, accent=c.hue, first=first)

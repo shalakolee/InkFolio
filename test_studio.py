@@ -52,6 +52,43 @@ class StudioTests(unittest.TestCase):
                     for word in pg.get_text("words"):
                         self.assertTrue(pg.rect.contains(pymupdf.Rect(word[:4])), word)
 
+    def test_color_edition(self):
+        import paper
+
+        def fills(page):
+            return {
+                "#%02X%02X%02X" % tuple(round(255 * v) for v in item["fill"])
+                for item in page.get_drawings()
+                if item["fill"]
+            }
+
+        for hand in ("Right", "Left"):
+            with self.subTest(hand=hand), pymupdf.open(
+                stream=folio.build(
+                    dict(
+                        start="2027-01-01",
+                        end="2027-01-03",
+                        hand=hand,
+                        holidays="US",
+                        copies=1,
+                    )
+                ),
+                filetype="pdf",
+            ) as doc:
+                self.assertTrue(set(list(paper.COLORS.values())[:9]) <= fills(doc[1]))
+                self.assertTrue({"#FFBCC6", "#BCDFFF"} <= fills(doc[3]))
+                pages = {title: n - 1 for _, title, n in doc.get_toc()}
+                work = pages["Work"]
+                self.assertIn("Risk register", doc[work].get_text())
+                self.assertTrue(set(paper.RAMP) <= fills(doc[pages["Money"] + 5]))
+                for pg in doc:
+                    self.assertNotIn("...", pg.get_text(), pg.number)
+                    for word in pg.get_text("words"):
+                        self.assertGreaterEqual(word[0], paper.GUTTER - 0.1)
+                        self.assertLessEqual(
+                            word[2], pg.rect.width - paper.GUTTER + 0.1
+                        )
+
     def test_single_modules(self):
         path = sync.ROOT / "dist" / "preview.pdf"
         path.parent.mkdir()
@@ -191,7 +228,7 @@ class StudioTests(unittest.TestCase):
     def test_launcher(self):
         import launch
 
-        tag = "v2.3.0"
+        tag = "v2.4.0"
         folder = sync.ROOT / tag
         folder.mkdir()
         archive = folder / "InkFolio.zip"
