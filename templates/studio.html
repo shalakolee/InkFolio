@@ -19,7 +19,7 @@
 <details><summary>Writing space and schedule</summary><div class="fields">
 <label>Heading font<select name="font"><option>Serif</option><option>Sans</option><option>Mono</option></select></label>
 <label>Custom accent<input name="accent" placeholder="#075952" pattern="#[a-fA-F0-9]{6}"></label>
-{% for name,title,lo,hi in [('opens','Start hour',0,23),('closes','End hour',1,24),('spacing','Rule spacing (pt)',24,48),('meetings','Meetings per day',1,6),('copies','Copies per worksheet',1,12)] %}<label>{{title}}<input type="number" min="{{lo}}" max="{{hi}}" name="{{name}}" required></label>{% endfor %}
+{% for name,title,lo,hi in [('opens','Start hour',0,23),('closes','End hour',1,24),('spacing','Rule spacing (pt)',24,48),('meetings','Meetings per day',1,6),('copies','Copies per worksheet',1,12),('clients','Client profiles (Work)',12,200)] %}<label>{{title}}<input type="number" min="{{lo}}" max="{{hi}}" name="{{name}}" required></label>{% endfor %}
 </div></details>
 <details><summary>Custom notebooks</summary><p>One page title per line, up to 12 in each section.</p><label>Personal<textarea name="personal"></textarea></label><label>Business<textarea name="business"></textarea></label></details>
 <button>Save settings</button></form>

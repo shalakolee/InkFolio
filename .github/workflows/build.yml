@@ -45,10 +45,15 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: release
       - run: |
           gh release create "$GITHUB_REF_NAME" InkFolio.zip mobile/*.pdf --repo "$GITHUB_REPOSITORY" --verify-tag --title "InkFolio $GITHUB_REF_NAME" --notes "On your phone, download [Monday](https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/InkFolio-2027-Monday.pdf) or [Sunday](https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/InkFolio-2027-Sunday.pdf) and import the PDF with the reMarkable app. Prefer left tabs? Choose [Monday Left](https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/InkFolio-2027-Monday-Left.pdf) or [Sunday Left](https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/InkFolio-2027-Sunday-Left.pdf). Keep previous annotated copies. The ZIP is optional for Studio and stickers."
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Refresh the README primary download
+        run: python .github/scripts/update_download.py
         env:
           GH_TOKEN: ${{ github.token }}

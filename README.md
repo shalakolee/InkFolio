@@ -1,8 +1,22 @@
 # InkFolio for reMarkable Paper Pro
 
+<!-- primary-download -->
+**[Download InkFolio · 2027 Monday PDF](https://github.com/shalakolee/InkFolio/releases/latest/download/InkFolio-2027-Monday.pdf)** · [All editions](https://github.com/shalakolee/InkFolio/releases/latest)
+<!-- /primary-download -->
+
+[Sunday](https://github.com/shalakolee/InkFolio/releases/latest/download/InkFolio-2027-Sunday.pdf) · [Monday left](https://github.com/shalakolee/InkFolio/releases/latest/download/InkFolio-2027-Monday-Left.pdf) · [Sunday left](https://github.com/shalakolee/InkFolio/releases/latest/download/InkFolio-2027-Sunday-Left.pdf)
+
 An independent, offline planner collection based on the publicly described [All-in-One workflows](https://rmkly.com/products/all-in-one-bundle). Original stationery and pen paths. No developer mode, background service or tablet modifications.
 
-## Version 2.3 · Paper Pro Color Edition
+## Paper Pro Color Edition
+
+[![Sunset cover, writable directory and client profile](docs/Client-preview.png)](docs/Client-preview.png)
+
+**Clients** opens a writable directory from Dashboard, Work, Finder or a daily meeting. Write names, contacts and follow-up dates on the list, then tap the number to open that profile. The range tabs jump between groups of ten. Choose **Client list** to return to the same group. Names written with the pen stay on the page where you wrote them.
+
+The 2027 planners have 100 profiles. Each has links to meetings, decisions, actions, a project plan and notes with the corresponding number. The first four use the matching Work worksheets. In Studio you can generate 12 to 200 client profiles independently of the regular worksheet copy count. The PDF capacity is set when generated.
+
+The new Peaks cover uses a sunset over a mountain lake. Choose Paper Pro Color and Peaks in Studio to use it with your own dates.
 
 [![Work and January, rendered from the 2027 Monday edition](docs/Color-preview.png)](docs/Color-tour.png)
 
@@ -26,11 +40,11 @@ Sign into the reMarkable app using the account paired with your tablet. On iPhon
 
 The PDF works offline after import. To get a revised edition on mobile, download it again and keep your annotated copy. The imported file cannot check GitHub. Studio is optional for personalization, automatic updates and other desktop features. Native sticker notebooks use the separate USB import route.
 
-[Download InkFolio.zip](https://github.com/shalakolee/InkFolio/releases/latest). Extract it, then import **InkFolio 2027 Monday.pdf** or **InkFolio 2027 Sunday.pdf** for the unified planner. Tap the cover, then use Dashboard, Dates and the colored edge tabs. The other year folders hold the original individual books. Nothing on the tablet requires an account with InkFolio.
+[Download InkFolio.zip](https://github.com/shalakolee/InkFolio/releases/latest/download/InkFolio.zip). Extract it, then import **InkFolio 2027 Monday.pdf** or **InkFolio 2027 Sunday.pdf** for the unified planner. Tap the cover, then use Dashboard, Dates and the colored edge tabs. The other year folders hold the original individual books. Nothing on the tablet requires an account with InkFolio.
 
 ### New in 2.2
 
-* Open **Finder** from a section or worksheet to browse 109 built-in activities alphabetically. The finder opens copy 1. Related buttons keep your copy number, so Project plan 2 opens Timeline 2 or Risk register 2.
+* Open **Finder** from a section or worksheet to browse 109 built-in activities alphabetically. The finder opens copy 1 or the client list. Related buttons keep your copy number, so Project plan 2 opens Timeline 2 or Risk register 2.
 * Tap **Capture** from a daily plan or meeting to collect ideas for the current week. Open the weekly review, monthly list or Productivity inbox from there.
 * On **Meals**, open **Weekly menu** to plan seven days. Tap a date for its meal page or **Shop** for the weekly shopping list. Recipes, kitchen stock and grocery routes are one tap away with Home enabled.
 * Worksheets include a risk matrix, eight-week timeline, Cornell notes, pet weight chart and savings trackers. In Studio, shortcuts adapt to enabled modules. Personal and Business titles use a writable custom template.

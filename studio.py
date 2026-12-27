@@ -199,6 +199,7 @@ def preview():
     cfg["preview_end"] = cfg["end"]
     cfg["end"] = cfg["start"]
     cfg["copies"] = 1
+    cfg["clients"] = 12
     page = int(cfg.pop("page"))
     if page == 8:
         page += sum(s in cfg["modules"] for s in ("Meals", "Journal", "Gratitude"))

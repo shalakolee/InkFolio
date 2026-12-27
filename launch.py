@@ -10,7 +10,7 @@ import zipfile
 import sync
 
 BASE = Path(__file__).resolve().parent
-APP_VERSION = "v2.3.0"
+APP_VERSION = "v2.4.0"
 FILES = (
     "studio.py",
     "sync.py",

@@ -179,6 +179,7 @@ DEFAULTS = dict(
     holidays="",
     modules=MODULES,
     copies=4,
+    clients=100,
     cover="Peaks",
     personal="",
     business="",
@@ -206,6 +207,7 @@ def build(values, agenda=None):
     opens = number("opens", 0, 23)
     closes = number("closes", opens + 1, 24)
     copies = number("copies", 1, 12)
+    clients = number("clients", 12, 200)
     modules = cfg["modules"]
     kinds = [s for s in DAILY if s in modules]
     if "Meetings" in modules:
@@ -539,52 +541,184 @@ def build(values, agenda=None):
             hit(key, a, b, step - 5, dy - 5)
 
     page("cover", "")
-    rect(0, 0, w, h, accent)
-    fg = contrast(accent)
-    label(GUTTER, 72, cfg["brand"].upper(), 17, fg, w - 2 * GUTTER)
-    if color_mode:
-        for i, t in enumerate(list(COLORS.values())[1:9]):
-            rect(GUTTER + i * (w - 2 * GUTTER) / 8, 90, (w - 2 * GUTTER) / 8, 11, t)
-        label(GUTTER, 232, "PAPER PRO   /   COLOR EDITION", 15, fg, w - 2 * GUTTER)
-    label(
-        GUTTER,
-        153,
-        cfg["owner"] or ("Planner" if color_mode else "Field notes"),
-        50,
-        fg,
-        w - 2 * GUTTER,
-        heading,
-    )
     display_end = date.fromisoformat(cfg.get("preview_end", cfg["end"]))
-    label(
-        GUTTER,
-        194,
-        f"{begin:%d %b %Y}   /   {display_end:%d %b %Y}",
-        15,
-        fg,
-        w - 2 * GUTTER,
-    )
-    c.setStrokeColor(fg)
-    for i in range(24):
-        y = h * 0.55 + i * 7
-        if cfg["cover"] == "Orbit":
-            c.circle(w * 0.68, h * 0.61, 22 + 6 * i, fill=0)
-        else:
+    if color_mode and cfg["cover"] == "Peaks":
+        # Layered coastal landscape. Keep all page furniture inside both gutters.
+        navy = "#102858"
+        cream = "#FFF1CE"
+        rect(0, 0, w, h, cream)
+        full = w - 2 * GUTTER
+        label(GUTTER, 65, cfg["brand"].upper(), 18, navy, full * 0.55)
+        label(
+            w - GUTTER - full * 0.32, 65, "PAPER PRO   /   COLOR", 12, navy, full * 0.32
+        )
+        line(GUTTER, 82, w - GUTTER, 82, navy)
+        year = (
+            str(begin.year)
+            if begin.year == display_end.year
+            else f"{begin.year} - {display_end.year}"
+        )
+        label(
+            GUTTER, h * 0.232, year + " Planner", min(84, h * 0.10), navy, full, heading
+        )
+        period = f"{begin:%d %b}   -   {display_end:%d %b}"
+        label(GUTTER, h * 0.232 + 36, cfg["owner"] or period, 18, navy, full)
+        radius = min(w, h) * 0.147
+        c.setFillColor("#FFB000")
+        c.circle(w * 0.706, h * 0.558, radius, stroke=0, fill=1)
+
+        def ridge(color, points):
             path = c.beginPath()
-            path.moveTo(0, h - y)
-            path.curveTo(
-                w * 0.22,
-                h - y + 152 - i * 2,
-                w * 0.28,
-                h - y - 130,
-                w * 0.54,
-                h - y + 10,
+            path.moveTo(0, 0)
+            for u, v in points:
+                path.lineTo(w * u, h * (1 - v))
+            path.lineTo(w, 0)
+            path.close()
+            c.setFillColor(color)
+            c.drawPath(path, stroke=0, fill=1)
+
+        ridge(
+            "#FF7940",
+            [
+                (0, 0.54),
+                (0.16, 0.46),
+                (0.28, 0.50),
+                (0.39, 0.45),
+                (0.55, 0.53),
+                (0.62, 0.49),
+                (0.74, 0.54),
+                (0.91, 0.44),
+                (1, 0.47),
+            ],
+        )
+        ridge(
+            "#DA324E",
+            [
+                (0, 0.53),
+                (0.23, 0.418),
+                (0.31, 0.465),
+                (0.36, 0.46),
+                (0.58, 0.574),
+                (0.76, 0.55),
+                (0.88, 0.53),
+                (1, 0.51),
+            ],
+        )
+        ridge(
+            "#7136A2",
+            [
+                (0, 0.61),
+                (0.12, 0.55),
+                (0.24, 0.56),
+                (0.32, 0.54),
+                (0.52, 0.62),
+                (0.69, 0.58),
+                (0.83, 0.51),
+                (1, 0.455),
+            ],
+        )
+        rect(0, 0.62 * h, w, 0.38 * h, "#098DA2")
+        for i in range(13):
+            size = w * (0.205 - 0.009 * i)
+            rect(
+                0.706 * w - size / 2 + sin(i * 4) * 0.016 * w,
+                h * (0.624 + i * 0.011),
+                size,
+                2 + i % 3,
+                "#FFE39C",
             )
-            path.curveTo(
-                w * 0.76, h - y + 140, w * 0.84, h - y + 35, w, h - y + 94 - i * 2
-            )
-            c.drawPath(path)
-    button(GUTTER, h - 95, w - 2 * GUTTER, 53, "Open dashboard   >", "desk", fg)
+        ridge(
+            "#13469A",
+            [
+                (0, 0.49),
+                (0.16, 0.575),
+                (0.30, 0.607),
+                (0.45, 0.695),
+                (0.3, 0.717),
+                (0.69, 0.812),
+                (0.84, 0.88),
+                (1, 0.86),
+            ],
+        )
+        ridge(
+            "#006352",
+            [
+                (0, 0.79),
+                (0.35, 0.85),
+                (0.69, 0.755),
+                (0.59, 0.73),
+                (0.84, 0.65),
+                (1, 0.56),
+            ],
+        )
+        ridge(
+            navy,
+            [
+                (0, 0.655),
+                (0.19, 0.735),
+                (0.40, 0.789),
+                (0.58, 0.816),
+                (0.85, 0.738),
+                (1, 0.70),
+            ],
+        )
+        for a, b, z in [(0.33, 0.36, 11), (0.39, 0.34, 8), (0.43, 0.37, 6)]:
+            for sign in (-1, 1):
+                c.setStrokeColor(navy)
+                c.setLineWidth(2)
+                c.bezier(
+                    a * w,
+                    h * (1 - b),
+                    a * w + sign * 3,
+                    h * (1 - b) + 4,
+                    a * w + sign * z * 0.7,
+                    h * (1 - b) + 5,
+                    a * w + sign * z,
+                    h * (1 - b) + 5,
+                )
+        button(GUTTER, h - 91, full, 50, "Open dashboard   >", "desk", cream)
+    else:
+        rect(0, 0, w, h, accent)
+        fg = contrast(accent)
+        label(GUTTER, 72, cfg["brand"].upper(), 17, fg, w - 2 * GUTTER)
+        label(
+            GUTTER,
+            153,
+            cfg["owner"] or "Field notes",
+            50,
+            fg,
+            w - 2 * GUTTER,
+            heading,
+        )
+        label(
+            GUTTER,
+            194,
+            f"{begin:%d %b %Y}   /   {display_end:%d %b %Y}",
+            15,
+            fg,
+            w - 2 * GUTTER,
+        )
+        c.setStrokeColor(fg)
+        for i in range(24):
+            y = h * 0.55 + i * 7
+            if cfg["cover"] == "Orbit":
+                c.circle(w * 0.68, h * 0.61, 22 + 6 * i, fill=0)
+            else:
+                path = c.beginPath()
+                path.moveTo(0, h - y)
+                path.curveTo(
+                    w * 0.22,
+                    h - y + 152 - i * 2,
+                    w * 0.28,
+                    h - y - 130,
+                    w * 0.54,
+                    h - y + 10,
+                )
+                path.curveTo(
+                    w * 0.76, h - y + 140, w * 0.84, h - y + 35, w, h - y + 94 - i * 2
+                )
+                c.drawPath(path)
+        button(GUTTER, h - 95, w - 2 * GUTTER, 53, "Open dashboard   >", "desk", fg)
     hit("desk", GUTTER, 0, w - 2 * GUTTER, h - 100)
     page("desk", "Dashboard", sub=f"{begin}   /   {display_end}")
     tabs(
@@ -594,6 +728,7 @@ def build(values, agenda=None):
             ("Day", (begin, kinds[0])),
             ("Capture", ("capture", weeks[0])),
             *([("Finder", "finder")] if groups else []),
+            *([("Clients", ("directory", 0))] if "Work" in groups else []),
         ],
         115,
     )
@@ -981,7 +1116,8 @@ def build(values, agenda=None):
                     tool("Health", "Year in pixels")
                     tool("Health", "Self care")
             elif s.startswith("Meet"):
-                tool("Work", "Clients")
+                if "Work" in groups:
+                    contextual.append(("Client list", ("directory", 0)))
                 tool("Work", "Action index")
                 tool("Work", "Project meetings")
                 tool("Work", "Decisions")
@@ -1070,12 +1206,49 @@ def build(values, agenda=None):
                 ("task-tool", t),
             )
             sheet(t)
+    client_views = {
+        "Clients": "Profile",
+        "Project meetings": "Meetings",
+        "Decisions": "Decisions",
+        "Action index": "Actions",
+        "Project plan": "Plan",
+        "Meeting notebook": "Notes",
+    }
+
+    def client_list(i):
+        return ("directory", (i - 1) // 10)
+
+    def entry(g, s):
+        return client_list(1) if (g, s) == ("Work", "Clients") else (g, s, 1)
+
+    def client_page(s, i):
+        page(
+            ("Work", s, i),
+            f"Client {i:03}   /   {client_views[s]}",
+            "Work",
+            ("Work", s, i - 1) if i > 1 else None,
+            ("Work", s, i + 1) if i < clients else None,
+        )
+        tabs(
+            [("Client list", client_list(i)), ("Work", "Work"), ("Finder", "finder")],
+            113,
+        )
+        tabs(
+            [(title, ("Work", view, i)) for view, title in client_views.items()],
+            155,
+            ("Work", s, i),
+        )
+        sheet(s, 200)
+
     for g, items in groups.items():
         page(g, g, g)
         button(x + width - 88, 60, 89, 33, "Finder", "finder")
-        grid([(s, (g, s, 1)) for s in items], cols=3 if len(items) > 18 else 2)
+        grid([(s, entry(g, s)) for s in items], cols=3 if len(items) > 18 else 2)
         for s in items:
             for i in range(1, copies + 1):
+                if (g, s) == ("Work", "Clients"):
+                    client_page(s, i)
+                    continue
                 page(
                     (g, s, i),
                     s,
@@ -1085,6 +1258,11 @@ def build(values, agenda=None):
                 )
                 tabs(
                     [(g, g), ("Finder", "finder")]
+                    + (
+                        [("Client", ("Work", "Clients", i))]
+                        if g == "Work" and s in client_views
+                        else []
+                    )
                     + [(str(j), (g, s, j)) for j in range(1, copies + 1)],
                     113,
                     (g, s, i),
@@ -1259,6 +1437,50 @@ def build(values, agenda=None):
                                     x + 86 + u * (k + 1) - 6,
                                     y + dy - 5,
                                 )
+    if "Work" in groups:
+        # Append the expansion so existing worksheet and day numbers stay stable.
+        directories = [("directory", j) for j in range((clients + 9) // 10)]
+        for j, key in enumerate(directories):
+            page(
+                key,
+                "Client list",
+                "Work",
+                *nearby(directories, j),
+                sub="Write names here. Tap a number for the client profile.",
+            )
+            button(x + width - 90, 60, 90, 33, "Work", "Work")
+            for block in range(0, len(directories), 10):
+                tabs(
+                    [
+                        (f"{n*10+1}-{min((n+1)*10,clients)}", directories[n])
+                        for n in range(block, min(block + 10, len(directories)))
+                    ],
+                    113 + 42 * (block // 10),
+                    key,
+                )
+            top = 161 if clients <= 100 else 202
+            rect(x, top, width, 30, accent)
+            for dx, t in [
+                (7, "NO."),
+                (55, "CLIENT"),
+                (width * 0.52, "CONTACT"),
+                (width * 0.81, "NEXT DATE"),
+            ]:
+                label(x + dx, top + 20, t, 11, contrast(accent))
+            top += 30
+            dy = (h - top - 49) / 10
+            for row in range(10):
+                i = 10 * j + row + 1
+                if i > clients:
+                    break
+                y = top + row * dy
+                button(x, y + 2, 46, dy - 4, f"{i:03}", ("Work", "Clients", i))
+                for dx in (0.50, 0.79):
+                    line(x + width * dx, y, x + width * dx, y + dy)
+                line(x + 47, y + dy, x + width, y + dy)
+        for i in range(copies + 1, clients + 1):
+            for view in client_views:
+                client_page(view, i)
     if groups:
         entries = sorted([(s, g) for g, items in groups.items() for s in items])
         chunks = [entries[i : i + 18] for i in range(0, len(entries), 18)]
@@ -1279,7 +1501,7 @@ def build(values, agenda=None):
                 113,
                 ids[j],
             )
-            grid([(s + "  /  " + g, (g, s, 1)) for s, g in items], 165, 2)
+            grid([(s + "  /  " + g, entry(g, s)) for s, g in items], 165, 2)
     c.save()
     return buf.getvalue()
 

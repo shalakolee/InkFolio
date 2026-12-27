@@ -36,6 +36,7 @@ class StudioTests(unittest.TestCase):
                 week="Sunday",
                 copies=1,
                 meetings=6,
+                clients=12,
                 business="A client",
                 personal="Sketches",
                 holidays="US",
@@ -70,6 +71,7 @@ class StudioTests(unittest.TestCase):
                         end="2027-01-03",
                         hand=hand,
                         holidays="US",
+                        clients=12,
                         copies=1,
                     )
                 ),
@@ -100,6 +102,7 @@ class StudioTests(unittest.TestCase):
                             start="2027-01-01",
                             end="2027-01-01",
                             modules=[module],
+                            clients=12,
                             copies=1,
                         )
                     )
@@ -138,11 +141,31 @@ class StudioTests(unittest.TestCase):
             for group, items in folio.GROUPS.items():
                 for title in items:
                     self.assertIn(title, special | paper.SHEETS.keys())
-                    self.assertIn(pages[str((group, title, 1))], finder)
+                    first = (
+                        ("directory", 0)
+                        if (group, title) == ("Work", "Clients")
+                        else (group, title, 1)
+                    )
+                    self.assertIn(pages[str(first)], finder)
                     links = targets((group, title, 2))
                     self.assertIn(pages["finder"], links)
                     for dest in folio.related(folio.GROUPS, group, title, 2)[:4]:
                         self.assertIn(pages[str(dest)], links)
+            for i in range(1, 101):
+                profile = ("Work", "Clients", i)
+                directory = ("directory", (i - 1) // 10)
+                self.assertIn(pages[str(profile)], targets(directory))
+                self.assertIn(pages[str(directory)], targets(profile))
+                for title in (
+                    "Project meetings",
+                    "Decisions",
+                    "Action index",
+                    "Project plan",
+                    "Meeting notebook",
+                ):
+                    view = ("Work", title, i)
+                    self.assertIn(pages[str(view)], targets(profile))
+                    self.assertIn(pages[str(profile)], targets(view))
             for src, dest in [
                 ((day, "Meals"), ("menu", day)),
                 (("menu", day), (day, "Meals")),
@@ -152,6 +175,45 @@ class StudioTests(unittest.TestCase):
                 (("Work", "Project plan", 2), ("Work", "Risk register", 2)),
             ]:
                 self.assertIn(pages[str(dest)], targets(src))
+
+    def test_directory_capacity(self):
+        cfg = dict(
+            start="2027-01-01",
+            end="2027-01-01",
+            modules=["Work"],
+            orientation="Landscape",
+            hand="Left",
+            copies=12,
+        )
+        with self.assertRaises(ValueError):
+            folio.build(dict(cfg, clients=201))
+        path = sync.ROOT / "dist" / "clients.pdf"
+        path.parent.mkdir()
+        path.write_bytes(folio.build(dict(cfg, clients=200)))
+        verify.check(path)
+        with pymupdf.open(path) as doc:
+            self.assertIn("Client 200", doc[-3].get_text())
+
+    def test_primary_download(self):
+        import runpy
+
+        script = Path(__file__).parent / ".github/scripts/update_download.py"
+        if not script.exists():
+            self.skipTest("Release automation lives in the source repository")
+        render = runpy.run_path(str(script))["render"]
+        md = (script.parents[2] / "README.md").read_text(encoding="utf8")
+        release = dict(
+            tag_name="v4.2.8",
+            assets=[
+                dict(name="InkFolio-2029-Monday.pdf"),
+                dict(name="InkFolio-2029-Monday-Left.pdf"),
+            ],
+        )
+        updated = render(md, "owner/planner", release)
+        self.assertIn(
+            "releases/download/v4.2.8/InkFolio-2029-Monday.pdf", updated.splitlines()[3]
+        )
+        self.assertEqual(updated, render(updated, "owner/planner", release))
 
     def test_organizer(self):
         self.assertEqual(
@@ -228,7 +290,7 @@ class StudioTests(unittest.TestCase):
     def test_launcher(self):
         import launch
 
-        tag = "v2.4.0"
+        tag = "v2.5.0"
         folder = sync.ROOT / tag
         folder.mkdir()
         archive = folder / "InkFolio.zip"
