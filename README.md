@@ -1,7 +1,7 @@
 # InkFolio for reMarkable Paper Pro
 
 <!-- primary-download -->
-**[Download InkFolio · 2027 Monday PDF](https://github.com/shalakolee/InkFolio/releases/latest/download/InkFolio-2027-Monday.pdf)** · [All editions](https://github.com/shalakolee/InkFolio/releases/latest)
+**[Download InkFolio v2.4.0 · 2027 Monday PDF](https://github.com/shalakolee/InkFolio/releases/download/v2.4.0/InkFolio-2027-Monday.pdf)** · [All editions](https://github.com/shalakolee/InkFolio/releases/latest)
 <!-- /primary-download -->
 
 [Sunday](https://github.com/shalakolee/InkFolio/releases/latest/download/InkFolio-2027-Sunday.pdf) · [Monday left](https://github.com/shalakolee/InkFolio/releases/latest/download/InkFolio-2027-Monday-Left.pdf) · [Sunday left](https://github.com/shalakolee/InkFolio/releases/latest/download/InkFolio-2027-Sunday-Left.pdf)
